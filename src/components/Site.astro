@@ -15,7 +15,7 @@ import '../styles/desktop.css'
 import '../styles/desktop-apps.css'
 const [data, audioFiles] = await Promise.all([
   getSiteData(),
-  readdir('public/audio', { withFileTypes: true }),
+  readdir('public/audio', { withFileTypes: true }).catch(() => []),
 ])
 const tracks = audioFiles
   .filter((file) => file.isFile() && file.name !== 'Lewis FM - Teal After Hours.mp3' && /\.(mp3|m4a|ogg|wav)$/i.test(file.name))
