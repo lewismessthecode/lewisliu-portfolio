@@ -4,7 +4,8 @@ import { initialDesktopState, reduceDesktop } from '../src/lib/window-state.ts'
 
 test('opening and focusing windows keeps both available', () => {
   const opened = reduceDesktop(initialDesktopState, { type: 'open', id: 'terminal' })
-  assert.deepEqual(opened, { windows: { portfolio: 'normal', terminal: 'normal', resume: 'closed' }, active: 'terminal' })
+  assert.equal(opened.windows.terminal, 'normal')
+  assert.equal(opened.active, 'terminal')
   const focused = reduceDesktop(opened, { type: 'task', id: 'portfolio' })
   assert.equal(focused.active, 'portfolio')
   assert.equal(focused.windows.terminal, 'normal')
@@ -36,4 +37,31 @@ test('closing a window returns focus to another visible window', () => {
   const closed = reduceDesktop(opened, { type: 'close', id: 'resume' })
   assert.equal(closed.windows.resume, 'closed')
   assert.equal(closed.active, 'portfolio')
+})
+
+test('launches cascade in opening order and raising does not move a window', () => {
+  let state = initialDesktopState
+  for (const id of ['player', 'resume', 'browser']) state = reduceDesktop(state, { type: 'open', id })
+  assert.deepEqual(state.slots, ['portfolio', 'player', 'resume', 'browser'])
+  state = reduceDesktop(state, { type: 'focus', id: 'player' })
+  assert.deepEqual(state.slots, ['portfolio', 'player', 'resume', 'browser'])
+  assert.equal(state.stack.at(-1), 'player')
+  state = reduceDesktop(state, { type: 'close', id: 'player' })
+  assert.equal(state.active, 'browser')
+  assert.equal(state.slots.indexOf('browser'), 3)
+})
+
+test('qq and tetris windows participate in window lifecycle', () => {
+  let state = reduceDesktop(initialDesktopState, { type: 'open', id: 'qq' })
+  assert.equal(state.windows.qq, 'normal')
+  assert.equal(state.active, 'qq')
+  state = reduceDesktop(state, { type: 'open', id: 'tetris' })
+  assert.equal(state.windows.tetris, 'normal')
+  assert.equal(state.active, 'tetris')
+  state = reduceDesktop(state, { type: 'close', id: 'tetris' })
+  assert.equal(state.windows.tetris, 'closed')
+  assert.equal(state.active, 'qq')
+  state = reduceDesktop(state, { type: 'close', id: 'qq' })
+  assert.equal(state.windows.qq, 'closed')
+  assert.equal(state.active, 'portfolio')
 })

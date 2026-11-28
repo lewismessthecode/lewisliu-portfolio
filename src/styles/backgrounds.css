@@ -160,41 +160,41 @@
   pointer-events: none;
 }
 
-/* ─── Matrix Rain Background ─── */
+@font-face {
+  font-family: 'MatrixCode';
+  src: url('/fonts/Matrix-Code.ttf') format('truetype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PixelLCD';
+  src: url('/fonts/Pixel-LCD-7.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* ─── Matrix Rain Background (rendered via MatrixWallpaper canvas) ─── */
 .desktop-background[data-bg="matrix-bg"] {
-  background: #0a0a0a;
+  background: #010402;
 }
-
-.desktop-background[data-bg="matrix-bg"]::before {
-  content: '';
+.settings-preview.desktop-background[data-bg="matrix-bg"]::after {
+  content: 'ｦｱｳｴｵｶｷ\A 0100110\A ｻｼｽｾｿﾀﾁ';
+  white-space: pre;
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background-image:
-    repeating-linear-gradient(
-      90deg,
-      transparent,
-      transparent 18px,
-      rgba(0, 255, 65, 0.04) 18px,
-      rgba(0, 255, 65, 0.04) 20px
-    );
-  animation: matrix-bg-scroll 20s linear infinite;
+  display: grid;
+  place-content: center;
+  color: #00ff41;
+  font: 9px/1.2 'MatrixCode', monospace;
+  text-shadow: 0 0 6px #00ff41;
+  opacity: 0.85;
 }
-
-.desktop-background[data-bg="matrix-bg"]::after {
-  content: '';
+.matrix-wallpaper-canvas {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse at 20% 50%, rgba(0, 255, 65, 0.08) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 30%, rgba(0, 255, 65, 0.06) 0%, transparent 40%),
-    radial-gradient(ellipse at 50% 80%, rgba(0, 255, 65, 0.05) 0%, transparent 45%);
-}
-
-@keyframes matrix-bg-scroll {
-  0% { background-position: 0 0; }
-  100% { background-position: 0 200px; }
+  z-index: 0;
 }
 
 /* ─── Gradient Mesh Background ─── */

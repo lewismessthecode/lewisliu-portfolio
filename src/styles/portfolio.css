@@ -26,16 +26,7 @@
 .portfolio-frame-title { overflow: hidden; color: #fff; font: 700 11px 'IBM Plex Mono', monospace; text-overflow: ellipsis; white-space: nowrap; text-shadow: 1px 1px 0 rgba(0,0,0,.3); }
 .portfolio-frame-buttons { display: flex; flex-shrink: 0; gap: 2px; }
 .portfolio-frame-btn { display: grid; place-items: center; width: 17px; height: 15px; background: #c0c0c0; border: 2px solid; border-color: #fff #808080 #808080 #fff; color: #000; font: 700 10px/1 'Segoe UI', Tahoma, sans-serif; }
-.portfolio-frame-btn-minimize { position: relative; }
-.portfolio-frame-btn-minimize::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  bottom: 2px;
-  height: 2px;
-  background: #000;
-}
+.portfolio-frame-btn .win98-caption-glyph { --caption-size: 7px; }
 .portfolio-image img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: #e6e6e4; }
 .portfolio-project-info h3 { font-size: clamp(28px, 3vw, 38px); letter-spacing: -.035em; font-weight: 600; }
 .portfolio-project-info p { max-width: 300px; margin-top: 8px; color: #555; font-size: 16px; }

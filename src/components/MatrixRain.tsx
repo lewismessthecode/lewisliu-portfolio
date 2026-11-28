@@ -48,7 +48,7 @@ export default function MatrixRain({ onComplete }: MatrixRainProps) {
 
       ctx.fillStyle = 'rgba(0, 0, 0, 0.05)'
       ctx.fillRect(0, 0, width, height)
-      ctx.font = `${fontSize}px 'JetBrains Mono', monospace`
+      ctx.font = `${fontSize}px 'MatrixCode', 'JetBrains Mono', monospace`
 
       for (let i = 0; i < drops.length; i++) {
         const char = randomChar()

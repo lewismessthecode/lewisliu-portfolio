@@ -1,0 +1,6 @@
+Open-source assets attribution:
+- `public/fonts/Matrix-Code.ttf`: From Rezmason/matrix (https://github.com/Rezmason/matrix), MIT License.
+- `public/fonts/Pixel-LCD-7.ttf`: From teonistor/snake-n (https://github.com/teonistor/snake-n).
+- `public/qq/img/level/*`: From BkHumor/qqLevel.js (https://github.com/BkHumor/qqLevel.js).
+- `public/qq/*`: From mengkunsoft/QQ2006 (https://github.com/mengkunsoft/QQ2006), justtobeliev1/workbuddy-qq2008-theme, & chenboos5/QQpet-codex.
+

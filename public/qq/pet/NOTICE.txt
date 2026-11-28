@@ -1,0 +1,4 @@
+QQ Pet sprite animations in this directory (`spritesheet.png`, `source-mapping.json`)
+are sourced from the open-source repository `chenboos5/QQpet-codex`
+(https://github.com/chenboos5/QQpet-codex), derived from classic non-commercial
+QQPet QGG animations for personal / educational tribute use.

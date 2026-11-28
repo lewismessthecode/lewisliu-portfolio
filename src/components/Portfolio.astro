@@ -22,13 +22,13 @@ const featured = data.projects.filter((project) => project.featuredOrder !== und
       <div class="portfolio-projects">
         {featured.map((project, index) => (
           <article class="portfolio-project">
-            <a class="portfolio-image" href={project.github} aria-label={`View ${project.title} on GitHub`}>
+            <a class="portfolio-image" href={project.github} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.title} on GitHub`}>
               <span class="portfolio-frame-bar" aria-hidden="true">
                 <span class="portfolio-frame-title">{project.title}</span>
                 <span class="portfolio-frame-buttons">
-                  <span class="portfolio-frame-btn portfolio-frame-btn-minimize"></span>
-                  <span class="portfolio-frame-btn">□</span>
-                  <span class="portfolio-frame-btn">×</span>
+                  <span class="portfolio-frame-btn win98-btn-minimize"><span class="win98-caption-glyph"></span></span>
+                  <span class="portfolio-frame-btn win98-btn-maximize"><span class="win98-caption-glyph"></span></span>
+                  <span class="portfolio-frame-btn win98-btn-close"><span class="win98-caption-glyph"></span></span>
                 </span>
               </span>
               <img src={project.image} alt={`${project.title} application screenshot`} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" />
@@ -37,8 +37,8 @@ const featured = data.projects.filter((project) => project.featuredOrder !== und
               <h3>{project.title}</h3>
               <p>{project.description}</p>
               <div class="portfolio-project-links">
-                {project.github && <a href={project.github}>GitHub ↗</a>}
-                {project.demo && <a href={project.demo}>Website ↗</a>}
+                {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}
+                {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer">Website ↗</a>}
               </div>
             </div>
           </article>
@@ -51,7 +51,7 @@ const featured = data.projects.filter((project) => project.featuredOrder !== und
     </section>
     <section class="portfolio-contact" id="contact" aria-labelledby="contact-heading">
       <h2 class="portfolio-section-title" id="contact-heading">Contact</h2>
-      <div class="portfolio-contact-links"><a href={`mailto:${profile.email}`}>{profile.email} ↗</a><a href={`https://github.com/${profile.github}`}>GitHub ↗</a><a href={`https://x.com/${profile.twitter}`}>X ↗</a></div>
+      <div class="portfolio-contact-links"><a href={`mailto:${profile.email}`}>{profile.email} ↗</a><a href={`https://github.com/${profile.github}`} target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href={`https://x.com/${profile.twitter}`} target="_blank" rel="noopener noreferrer">X ↗</a></div>
     </section>
   </main>
   <footer class="portfolio-footer"><span>Lewis Liu</span>{data.garden.length > 0 && <a href="/terminal?cmd=garden" data-terminal="garden">Notes &amp; writing ↗</a>}</footer>
