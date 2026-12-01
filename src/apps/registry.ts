@@ -4,6 +4,8 @@ import IExplore from './iexplore/IExplore'
 /** Every program on the machine. Components are code-split and only loaded when first opened. */
 export const APPS: readonly AppManifest[] = [
   { id: 'explorer', title: 'Exploring', icon: 'folderOpen', defaultSize: { w: 560, h: 400 }, minSize: { w: 260, h: 180 }, load: () => import('./explorer/Explorer') },
+  { id: 'calculator', title: 'Calculator', icon: 'calc', singleton: true, resizable: false, autoSize: true, keepSizeOnMobile: true, defaultSize: { w: 264, h: 330 }, load: () => import('./calculator/Calculator') },
+  { id: 'paint', title: 'untitled - Paint', icon: 'paint', chrome: 'win98', resizable: true, defaultSize: { w: 720, h: 560 }, minSize: { w: 420, h: 360 }, load: () => import('./paint/Paint') },
   { id: 'notepad', title: 'Untitled - Notepad', icon: 'notepad', defaultSize: { w: 500, h: 360 }, minSize: { w: 200, h: 120 }, load: () => import('./notepad/Notepad') },
   { id: 'dos', title: 'Command Prompt', icon: 'dos', defaultSize: { w: 600, h: 380 }, minSize: { w: 300, h: 160 }, load: () => import('./dos/Dos') },
   { id: 'iexplore', title: 'Internet Explorer', icon: 'globe', singleton: true, component: IExplore, defaultSize: { w: 820, h: 600 }, minSize: { w: 320, h: 240 }, load: async () => ({ default: IExplore }) },

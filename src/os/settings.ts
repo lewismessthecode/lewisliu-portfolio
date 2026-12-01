@@ -13,6 +13,10 @@ export interface Settings {
   volume: number
   pet: boolean
   clock24: boolean
+  /** The 2000s popup-storm prank. Visitors can turn it off for good. */
+  prank: boolean
+  /** Visits seen so far; used so the prank fires occasionally, not on every visit. */
+  prankVisits: number
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -28,6 +32,8 @@ export const DEFAULT_SETTINGS: Settings = {
   volume: 0.6,
   pet: true,
   clock24: false,
+  prank: true,
+  prankVisits: 0,
 }
 
 const KEY = 'l98.settings'

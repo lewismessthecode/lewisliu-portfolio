@@ -169,6 +169,10 @@ export default function DisplayProperties({ win }: AppProps) {
             <input type="checkbox" checked={draft.clock24} onChange={(e) => set({ clock24: e.target.checked })} />
             <span>Use <u className="ak">2</u>4-hour clock</span>
           </label>
+          <label className="check">
+            <input type="checkbox" checked={draft.prank} onChange={(e) => set({ prank: e.target.checked })} />
+            <span>2000 年代 <u className="ak">v</u>irus 恶作剧（每 5 次访问出现一次）</span>
+          </label>
         </div>
       </fieldset>
       <fieldset>

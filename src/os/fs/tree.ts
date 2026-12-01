@@ -114,6 +114,8 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
     blocks: exe('BLOCKS.EXE', 'blocks', 'blocks'),
     sol: exe('SOL.EXE', 'solitaire', 'cards'),
     wordpad: exe('WORDPAD.EXE', 'wordpad', 'resume'),
+    calc: exe('CALC.EXE', 'calculator', 'calc'),
+    mspaint: exe('MSPAINT.EXE', 'paint', 'paint'),
     control: exe('CONTROL.EXE', 'control', 'controlPanel'),
   }
 
@@ -142,7 +144,7 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
       dir('Internet Explorer', [programs.iexplore]),
       dir('Tencent', [dir('QQ', [programs.qq])]),
       dir('TTPlayer', [programs.tt]),
-      dir('Accessories', [programs.wordpad, dir('Games', [programs.winmine, programs.sol, programs.snake, programs.blocks])]),
+      dir('Accessories', [programs.wordpad, programs.calc, programs.mspaint, dir('Games', [programs.winmine, programs.sol, programs.snake, programs.blocks])]),
     ]),
     dir('Documents and Settings', [dir('Lewis', [desktop, dir('Favorites', []), dir('Start Menu', [])], { readonly: false })], { readonly: false }),
     dir('WINNT', [

@@ -1,0 +1,11 @@
+.calc { display: flex; flex-direction: column; width: 264px; }
+.calc-body { display: flex; flex-direction: column; gap: 4px; padding: 6px; }
+.calc-display { display: block; height: 24px; line-height: 24px; padding: 0 6px; text-align: right; background: var(--window); box-shadow: var(--bevel-field); overflow: hidden; white-space: nowrap; }
+.calc-memory, .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.calc-memory button, .calc-key { min-height: 26px; border: 0; background: var(--face); box-shadow: var(--bevel-button); font: inherit; color: #c00000; }
+.calc-key { color: #000080; font-weight: 700; }
+.calc-memory button:active:not(:disabled), .calc-key:active { box-shadow: var(--bevel-pressed); }
+.calc-memory button:disabled { color: var(--gray-text); text-shadow: 1px 1px var(--hilight); }
+.calc-key.tone-op { color: #000080; }
+.calc-key.tone-eq { color: #c00000; }
+.calc-key.tone-mem { color: #c00000; font-weight: 400; }

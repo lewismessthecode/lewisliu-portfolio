@@ -14,6 +14,7 @@ import { PlayerContext } from './player'
 import { createSettings, hydrateSettings, PATTERNS, SCHEMES } from './settings'
 import DesktopIcons from './shell/DesktopIcons'
 import Pet from './shell/Pet'
+import Prank from './shell/Prank'
 import { SafeToTurnOff, SavingSettings, ShutdownDialog, Splash, type PowerPhase, type ShutdownChoice } from './shell/Power'
 import Screensaver from './shell/Screensaver'
 import Taskbar from './shell/Taskbar'
@@ -46,6 +47,7 @@ export default function LewisOS({
   const settings = useStore(kernel.settings)
   const [phase, setPhase] = useState<PowerPhase>('on')
   const [saver, setSaver] = useState(false)
+  const [prank, setPrank] = useState(false)
   const deskRef = useRef<HTMLDivElement>(null)
   const [desk, setDesk] = useState<HTMLDivElement | null>(null)
   const [deskHeight, setDeskHeight] = useState(700)
@@ -122,6 +124,7 @@ export default function LewisOS({
   // MsgBox apps resolve their promise through this global hook; __l98 is a debugging handle.
   useEffect(() => {
     ;(window as unknown as { __l98?: Os }).__l98 = os
+    ;(window as unknown as { __l98prank?: () => void }).__l98prank = () => setPrank(true)
     ;(window as unknown as { __l98Resolve?: (token: string, answer: string) => void }).__l98Resolve = (token, answer) => {
       resolvers.current.get(token)?.(answer)
       resolvers.current.delete(token)
@@ -138,6 +141,9 @@ export default function LewisOS({
     } catch {
       /* ignore */
     }
+    // Count the visit (the prank fires on every 5th one, at most once per session).
+    const st = kernel.settings.getState()
+    kernel.settings.setState({ prankVisits: (st.prankVisits ?? 0) + 1 })
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!booted && !reduced) setPhase('splash')
     document.documentElement.removeAttribute('data-boot')
@@ -189,6 +195,22 @@ export default function LewisOS({
       },
     })
   }, [kernel])
+
+  // The 2000s "virus" prank: every fifth visit, once per session, a few seconds after boot.
+  useEffect(() => {
+    if (phase !== 'on') return
+    const s = kernel.settings.getState()
+    if (!s.prank) return
+    try {
+      if (sessionStorage.getItem('l98.prankSeen') === '1') return
+      sessionStorage.setItem('l98.prankSeen', '1')
+    } catch {
+      /* ignore */
+    }
+    if ((s.prankVisits ?? 0) % 5 !== 0) return
+    const timer = window.setTimeout(() => setPrank(true), 4200)
+    return () => window.clearTimeout(timer)
+  }, [phase, kernel])
 
   // Screen saver idle timer.
   useEffect(() => {
@@ -282,6 +304,7 @@ export default function LewisOS({
           )}
           {phase === 'saving' && <SavingSettings onDone={finishShutdown} text={pendingChoice === 'logoff' ? 'Logging off...' : 'Saving your settings...'} />}
           {phase === 'off' && <SafeToTurnOff onPower={powerOn} />}
+          {prank && <Prank onExit={() => setPrank(false)} />}
           {saver && settings.screensaver !== 'none' && <Screensaver kind={settings.screensaver} onExit={() => setSaver(false)} />}
         </div>
       </PlayerContext.Provider>
