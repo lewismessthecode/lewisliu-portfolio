@@ -14,7 +14,7 @@ import { PlayerContext } from './player'
 import { createSettings, hydrateSettings, PATTERNS, SCHEMES } from './settings'
 import DesktopIcons from './shell/DesktopIcons'
 import Pet from './shell/Pet'
-import { Bios, Loader, PowerButton, SafeToTurnOff, SavingSettings, ShutdownDialog, Splash, type PowerPhase, type ShutdownChoice } from './shell/Power'
+import { SafeToTurnOff, SavingSettings, ShutdownDialog, Splash, type PowerPhase, type ShutdownChoice } from './shell/Power'
 import Screensaver from './shell/Screensaver'
 import Taskbar from './shell/Taskbar'
 import { playCue, type Cue } from './sounds'
@@ -139,7 +139,7 @@ export default function LewisOS({
       /* ignore */
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!booted && !reduced) setPhase('standby')
+    if (!booted && !reduced) setPhase('splash')
     document.documentElement.removeAttribute('data-boot')
   }, [])
 
@@ -234,7 +234,7 @@ export default function LewisOS({
   const powerOn = () => {
     kernel.wm.closeAll()
     kernel.wm.open('iexplore', { props: { url: 'lewis://home' }, rect: HOME_RECT })
-    setPhase('bios')
+    setPhase('splash')
   }
 
   const finishShutdown = () => {
@@ -259,16 +259,8 @@ export default function LewisOS({
             {settings.pet && <Pet />}
           </div>
           <Taskbar />
-          {phase === 'standby' && <PowerButton onPower={() => setPhase('bios')} />}
-          {phase === 'bios' && <Bios onDone={() => setPhase('loader')} />}
-          {phase === 'loader' && <Loader onDone={() => setPhase('splash')} />}
           {phase === 'splash' && (
-            <Splash
-              onDone={() => {
-                setPhase('on')
-                sound('startup')
-              }}
-            />
+            <Splash onDone={() => setPhase('on')} />
           )}
           {phase === 'confirm' && (
             <ShutdownDialog
