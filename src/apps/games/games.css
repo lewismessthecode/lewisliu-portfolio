@@ -1,0 +1,41 @@
+/* Minesweeper — 3px raised outer frame, 3px sunken panels, 16px cells. */
+.mines { display: flex; flex-direction: column; }
+.mines-frame { padding: 6px; background: var(--face); box-shadow: inset 3px 3px var(--hilight), inset 2px 2px var(--hilight); display: flex; flex-direction: column; gap: 6px; }
+.mines-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 5px; box-shadow: inset 2px 2px var(--shadow), inset -2px -2px var(--hilight); }
+.led { display: inline-flex; background: #000; padding: 1px; box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--hilight); }
+.led svg { display: block; }
+.mines-face { width: 26px; height: 26px; padding: 0; border: 1px solid var(--shadow); background: var(--face); box-shadow: inset -2px -2px var(--shadow), inset 2px 2px var(--hilight); display: grid; place-items: center; }
+.mines-face:active { box-shadow: inset 1px 1px var(--shadow); padding: 1px 0 0 1px; }
+.mines-grid { display: grid; box-shadow: inset 3px 3px var(--shadow), inset -3px -3px var(--hilight); padding: 3px; touch-action: manipulation; }
+.mine-cell {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  background: var(--face);
+  box-shadow: inset -2px -2px var(--shadow), inset 2px 2px var(--hilight);
+  font: 700 12px/16px Tahoma, Verdana, sans-serif;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.mine-cell.is-open { box-shadow: inset 1px 1px var(--shadow); }
+.mine-cell.is-boom { background: #ff0000; }
+.mine-cell:not(.is-open):active { box-shadow: inset 1px 1px var(--shadow); }
+.mine-dot { width: 10px; height: 10px; background: #000; border-radius: 50%; box-shadow: inset 2px 2px 0 -1px #fff; }
+.mine-flag { width: 10px; height: 11px; background: var(--g-flag) 0 0 / 10px 11px no-repeat; }
+.mine-cell.is-wrong .mine-flag { filter: grayscale(1); }
+.mine-cell.is-wrong::after { content: '×'; position: absolute; inset: 0; color: #f00; font-size: 16px; line-height: 15px; }
+
+/* Shared game chrome */
+.game { display: flex; flex-direction: column; }
+.game-body { padding: 6px; display: flex; gap: 6px; }
+.game-board { box-shadow: var(--bevel-field); padding: 2px; background: #000; line-height: 0; }
+.game-board canvas { display: block; image-rendering: pixelated; touch-action: none; }
+.game-side { display: flex; flex-direction: column; gap: 6px; width: 104px; }
+.game-stat { box-shadow: var(--bevel-thin-in); padding: 3px 6px; display: flex; flex-direction: column; gap: 2px; }
+.game-stat b { font: 18px/1 'PixelLCD', monospace; color: #000; }
+.game-pad { display: none; grid-template-columns: repeat(3, 44px); gap: 4px; justify-content: center; padding: 0 6px 6px; }
+.game-pad .btn { min-width: 0; height: 36px; padding: 0; }
+@media (pointer: coarse) { .game-pad { display: grid; } }

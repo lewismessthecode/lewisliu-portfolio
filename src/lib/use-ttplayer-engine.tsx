@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadYouTubeAPI, type YTPlayerInstance } from './youtube-audio'
-import { buildMergedPlaylist, pickNextTrackIndex, type PlayMode, type Track } from './ttplayer-tracks'
-import type { DesktopPlayerState } from './desktop-context'
+import { buildMergedPlaylist, pickNextTrackIndex, type PlayMode, type PlayerState, type Track } from './ttplayer-tracks'
+
 
 const PLAYER_PREF_KEY = 'desktop-ttplayer-auto'
 const MAX_CONSECUTIVE_STREAM_ERRORS = 4
@@ -15,7 +15,7 @@ export function useTTPlayerEngine({
   readonly powerReady: boolean
   readonly initialVolume?: number
 }): {
-  readonly player: DesktopPlayerState
+  readonly player: PlayerState
   readonly audioNodes: React.ReactNode
 } {
   const [localFiles, setLocalFiles] = useState<readonly Track[]>([])
@@ -437,7 +437,7 @@ export function useTTPlayerEngine({
     }
   }, [powerReady, playing, buffering, stop])
 
-  const player = useMemo<DesktopPlayerState>(
+  const player = useMemo<PlayerState>(
     () => ({
       playlist,
       selectedIndex,

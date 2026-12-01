@@ -4,3 +4,4 @@ Open-source assets attribution:
 - `public/qq/img/level/*`: From BkHumor/qqLevel.js (https://github.com/BkHumor/qqLevel.js).
 - `public/qq/*`: From mengkunsoft/QQ2006 (https://github.com/mengkunsoft/QQ2006), justtobeliev1/workbuddy-qq2008-theme, & chenboos5/QQpet-codex.
 
+- `public/fonts/FusionPixel12.woff2`: Fusion Pixel Font 12px proportional (zh_hans) by TakWolf (https://github.com/TakWolf/fusion-pixel-font), SIL Open Font License 1.1 — see FusionPixel-OFL.txt.
