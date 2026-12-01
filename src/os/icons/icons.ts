@@ -411,6 +411,22 @@ const win2k = {
     p.rect(1, 24, 30, 6, beige(p))
     if (p.size >= 32) for (let x = 5; x < 27; x += 3) p.rect(x, 26, 2, 1, '#8c846a')
   },
+  network(p) {
+    // Win2000 "My Network Places": a globe behind two small networked PCs.
+    p.ellipse(16, 11, 10, 10, { fill: p.radial(13, 8, 12, '#9fd2ff', '#1f5fb8'), outline: '#163f7a' })
+    p.rect(11, 5, 6, 3, '#3aa04a')
+    p.rect(17, 11, 6, 4, '#3aa04a')
+    const pc = (x: number, y: number) => {
+      p.rect(x, y, 12, 9, beige(p))
+      p.rect(x + 2, y + 2, 8, 5, { fill: p.vgrad(y + 2, y + 7, '#1b4f96', '#86b8ea'), outline: '#262626' })
+      p.rect(x + 4, y + 9, 4, 2, '#a29a7e')
+    }
+    pc(1, 17)
+    pc(19, 17)
+    p.rect(7, 29, 18, 1, '#262626')
+    p.rect(7, 28, 1, 2, '#262626')
+    p.rect(24, 28, 1, 2, '#262626')
+  },
   recycle(p) {
     p.poly([[5, 7], [27, 7], [24, 30], [8, 30]], { fill: p.hgrad(5, 27, '#f2f2f2', '#8e8e8e'), outline: '#454545', hi: '#ffffff' })
     p.ellipse(16, 7, 11, 3, { fill: '#6d6d6d', outline: '#3a3a3a' })

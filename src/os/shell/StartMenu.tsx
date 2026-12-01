@@ -48,7 +48,16 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
         { label: 'WordPad', icon: 'resume', onSelect: launch('wordpad') },
       ],
     },
-    { label: 'Online Services', icon: 'programs', items: [{ label: 'QQ2008', icon: 'qq', onSelect: launch('qq') }] },
+    {
+      label: 'Online Services',
+      icon: 'programs',
+      items: [
+        { label: 'QQ2008', icon: 'qq', onSelect: launch('qq') },
+        { label: 'QQ空间', icon: 'qq', onSelect: launch('qzone') },
+        { label: 'QQ农场', icon: 'farm', onSelect: launch('farm') },
+        { label: '抢车位', icon: 'car', onSelect: launch('parking') },
+      ],
+    },
     { label: 'StartUp', icon: 'programs', items: [{ label: '(Empty)', disabled: true }] },
     { label: 'Internet Explorer', icon: 'globe', onSelect: launch('iexplore') },
     { label: 'Command Prompt', icon: 'dos', onSelect: launch('dos') },

@@ -207,7 +207,8 @@ export default function LewisOS({
     } catch {
       /* ignore */
     }
-    if ((s.prankVisits ?? 0) % 5 !== 0) return
+    // Roughly one visit in three (still at most once per session).
+    if ((s.prankVisits ?? 0) % 5 !== 0 && Math.random() > 0.33) return
     const timer = window.setTimeout(() => setPrank(true), 4200)
     return () => window.clearTimeout(timer)
   }, [phase, kernel])

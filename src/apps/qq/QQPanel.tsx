@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useStore } from 'zustand'
 import { QQ_BUDDIES, type QQBuddy } from '../../lib/qq-bot'
 import { useOs, type AppProps } from '../../os/kernel'
@@ -46,13 +47,17 @@ export default function QQPanel({ win }: AppProps) {
   const openCard = (id: string, el: HTMLElement) => {
     window.clearTimeout(hoverTimer.current)
     hoverTimer.current = window.setTimeout(() => {
+      // The card is portalled out of the panel (its drop-shadow filter would
+      // otherwise become the containing block for position: fixed).
       const r = el.getBoundingClientRect()
-      setCard({ id, x: r.left - 250, y: r.top })
-    }, 500)
+      const panel = el.closest('.qq-panel')?.getBoundingClientRect() ?? r
+      const x = panel.left - 252 >= 4 ? panel.left - 252 : Math.min(panel.right + 4, window.innerWidth - 250)
+      setCard({ id, x, y: r.top })
+    }, 300)
   }
   const closeCard = () => {
     window.clearTimeout(hoverTimer.current)
-    setCard(null)
+    hoverTimer.current = window.setTimeout(() => setCard(null), 220)
   }
 
   const chat = (id: QQBuddy['id']) => os.launch('qqchat', { key: id, props: { buddy: id } })
@@ -82,7 +87,9 @@ export default function QQPanel({ win }: AppProps) {
       x,
       y,
       items: [
-        { label: '我的QQ空间', onSelect: () => os.launch('iexplore', { props: { url: 'lewis://home', nonce: Date.now() } }) },
+        { label: '我的QQ空间', onSelect: () => os.launch('qzone') },
+        { label: 'QQ农场', onSelect: () => os.launch('farm') },
+        { label: '抢车位', onSelect: () => os.launch('parking') },
         { label: '我的资料', onSelect: () => void os.msgBox({ title: '我的资料', icon: 'info', text: `昵称：${qq.nick}\nQQ号码：${qq.number}\n个性签名：${qq.signature}` }) },
         'sep',
         { label: '系统设置', onSelect: () => os.launch('display') },
@@ -124,9 +131,6 @@ export default function QQPanel({ win }: AppProps) {
             {st === 'qme' && <em> [Q我吧]</em>}
           </span>
           <span className="qq-buddy-sig">{renderMessage(b.signature)}</span>
-        </span>
-        <span className="qq-buddy-level">
-          <LevelRow activeDays={b.activeDays} showNumber={false} />
         </span>
       </li>
     )
@@ -252,9 +256,21 @@ export default function QQPanel({ win }: AppProps) {
           <button type="button" className="qq-btn qq-small" onClick={() => (qq.unread ? qqStore.getState().openUnread() : void os.msgBox({ title: '消息管理器', icon: 'info', text: '没有新消息。' }))}>
             消息{qq.unread ? `(${qq.unread})` : ''}
           </button>
+          <button type="button" className="qq-btn qq-small" title="QQ空间 / 农场 / 抢车位" onClick={() => os.launch('qzone')}>
+            空间
+          </button>
+          <button type="button" className="qq-btn qq-small" onClick={() => os.launch('farm')}>
+            农场
+          </button>
         </div>
       </div>
-      {card && <ProfileCard id={card.id} x={card.x} y={card.y} onEnter={() => window.clearTimeout(hoverTimer.current)} onLeave={closeCard} onOpenChat={(id) => { setCard(null); chat(id) }} />}
+      {card &&
+        createPortal(
+          <div className="l98-qq-portal">
+            <ProfileCard id={card.id} x={card.x} y={card.y} onEnter={() => window.clearTimeout(hoverTimer.current)} onLeave={closeCard} onOpenChat={(id) => { setCard(null); chat(id) }} />
+          </div>,
+          document.querySelector('.desk') ?? document.body,
+        )}
       {menu && <Menu items={menu.items} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
     </div>
   )

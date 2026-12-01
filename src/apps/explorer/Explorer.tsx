@@ -24,7 +24,7 @@ interface Entry {
   readonly deletedAt?: string
 }
 
-const SPECIAL_ICON: Record<string, string> = { 'My Computer': 'computer', 'Recycle Bin': 'recycle', 'Control Panel': 'controlPanel' }
+const SPECIAL_ICON: Record<string, string> = { 'My Computer': 'computer', 'Recycle Bin': 'recycle', 'Control Panel': 'controlPanel', 'My Network Places': 'network' }
 
 function kindOf(node: FsNode): string {
   if (node.type === 'dir') return 'File Folder'
@@ -101,6 +101,13 @@ export default function Explorer({ win }: AppProps) {
         { name: 'Control Panel', label: 'Control Panel', icon: 'controlPanel', kind: 'System Folder', size: '', open: () => os.launch('control') },
       ]
     }
+    if (path === 'My Network Places') {
+      return [
+        { name: 'Entire Network', label: 'Entire Network', icon: 'network', kind: 'Network Folder', size: '', open: () => void os.msgBox({ title: 'Entire Network', icon: 'info', text: '无法浏览整个网络：\n这台电脑没有连接任何局域网。' }) },
+        { name: 'LEWIS-PC', label: 'LEWIS-PC', icon: 'computer', kind: 'Computer', size: '', open: () => void os.msgBox({ title: 'LEWIS-PC', icon: 'info', text: '这就是你正在用的这台电脑。' }) },
+        { name: '192.168.1.101', label: '192.168.1.101', icon: 'computer', kind: 'Computer', size: '', open: () => void os.msgBox({ title: '网络', icon: 'error', text: '找不到网络路径。\n\n可能是对方关机了，或者网线被猫咬断了。' }) },
+      ]
+    }
     if (path === 'Recycle Bin') {
       return os.fs.recycled().map((item) => ({
         name: item.id,
@@ -127,7 +134,7 @@ export default function Explorer({ win }: AppProps) {
   }, [path, os, os.fs.store.getState().overlay])
 
   const up = () => {
-    if (path === 'My Computer' || path === 'Recycle Bin') return
+    if (path === 'My Computer' || path === 'Recycle Bin' || path === 'My Network Places') return
     navigate(path.length <= 3 ? 'My Computer' : parentOf(path))
   }
 
@@ -239,22 +246,22 @@ export default function Explorer({ win }: AppProps) {
       />
       <div className="toolbar ex-toolbar">
         <div className="toolbar-grip" />
-        <ToolButton icon="back" label="Back" disabled={at === 0} onClick={() => setAt(at - 1)} />
+        {/* Win2000 default layout, "selective text on right". */}
+        <ToolButton icon="back" label="Back" text disabled={at === 0} onClick={() => setAt(at - 1)} />
         <ToolButton icon="forward" label="Forward" disabled={at >= history.length - 1} onClick={() => setAt(at + 1)} />
         <ToolButton icon="up" label="Up" disabled={path === 'My Computer'} onClick={up} />
         <div className="toolbar-sep" />
-        <ToolButton icon="cut" label="Cut" disabled />
-        <ToolButton icon="copy" label="Copy" disabled />
-        <ToolButton icon="paste" label="Paste" disabled />
+        <ToolButton icon="search" label="Search" text onClick={() => os.launch('iexplore', { props: { url: 'lewis://google', nonce: Date.now() } })} />
+        <ToolButton icon="favorites" label="Folders" text onClick={() => setFolders((f) => !f)} />
+        <ToolButton icon="history" label="History" text disabled={at === 0} onClick={() => setAt(0)} />
         <div className="toolbar-sep" />
+        <ToolButton icon="cut" label="Cut" disabled={!sel || Boolean(sel.recycledId) || Boolean(sel.node?.readonly)} onClick={() => sel && setClipboard([join(path, sel.name)], 'cut')} />
+        <ToolButton icon="copy" label="Copy" disabled={!sel || Boolean(sel.recycledId)} onClick={() => sel && setClipboard([join(path, sel.name)], 'copy')} />
+        <ToolButton icon="paste" label="Paste" disabled={!clip.paths.length || inBin} onClick={() => (pasteInto(os.fs, path), setSelected(null))} />
         <ToolButton icon="delete" label="Delete" disabled={!sel || (!sel.recycledId && (!sel.node || Boolean(sel.node.readonly)))} onClick={() => void deleteSelected(false)} />
         <ToolButton icon="props" label="Properties" disabled={!sel} onClick={() => sel && void os.msgBox({ title: `${sel.label} Properties`, icon: 'info', text: `${sel.label}\n\nType: ${sel.kind}\nLocation: ${path}` })} />
         <div className="toolbar-sep" />
         <ToolButton icon="views" label="Views" onClick={() => setView((v) => (({ large: 'small', small: 'list', list: 'details', details: 'large' }) as const)[v])} />
-        <div className="toolbar-sep" />
-        <ToolButton icon="search" label="Search" onClick={() => os.launch('iexplore', { props: { url: 'lewis://search', nonce: Date.now() } })} />
-        <ToolButton icon="favorites" label="Folders" onClick={() => setFolders((f) => !f)} />
-        <ToolButton icon="history" label="History" disabled={at === 0} onClick={() => setAt(0)} />
       </div>
       <form
         className="toolbar ex-address"
@@ -422,11 +429,11 @@ export default function Explorer({ win }: AppProps) {
   }
 }
 
-function ToolButton({ icon, label, disabled, onClick }: { readonly icon: string; readonly label: string; readonly disabled?: boolean; readonly onClick?: () => void }) {
+function ToolButton({ icon, label, text, disabled, onClick }: { readonly icon: string; readonly label: string; readonly text?: boolean; readonly disabled?: boolean; readonly onClick?: () => void }) {
   return (
-    <button type="button" className="tool-btn ex-tool" disabled={disabled} onClick={onClick} title={label}>
+    <button type="button" className={`tool-btn ex-tool${text ? ' has-text' : ''}`} disabled={disabled} onClick={onClick} title={label} aria-label={label}>
       <img src={iconSrc(`tb-${icon}`, 16)} width={16} height={16} alt="" />
-      <span>{label}</span>
+      {text && <span>{label}</span>}
     </button>
   )
 }

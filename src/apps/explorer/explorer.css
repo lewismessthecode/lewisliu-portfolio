@@ -1,7 +1,9 @@
 .explorer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1px; }
-.ex-toolbar { gap: 0; }
-.ex-tool { min-width: 52px; padding: 2px 4px; }
-.ex-tool > span { font-size: 12px; }
+.ex-toolbar { gap: 0; min-width: 0; overflow: hidden; flex-wrap: nowrap; }
+.ex-toolbar > * { flex: none; }
+.ex-toolbar .ex-tool:disabled { flex: none; }
+.ex-tool { min-width: 0; padding: 3px 4px; flex-direction: row; gap: 3px; }
+.ex-tool > span { font-size: 12px; white-space: nowrap; }
 .ex-address { gap: 6px; }
 .ex-address label { padding-left: 2px; color: inherit; }
 .ex-address-field { flex: 1; display: flex; align-items: center; gap: 3px; background: var(--window); box-shadow: var(--bevel-field); padding: 0 3px; height: 22px; }

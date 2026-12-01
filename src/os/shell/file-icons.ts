@@ -1,5 +1,7 @@
 import { extname, type FsNode } from '../fs/fs'
 
+const BY_PATH: Record<string,string> = { 'My Network Places': 'network', 'My Computer': 'computer', 'Recycle Bin': 'recycle' }
+
 const BY_EXT: Record<string, string> = {
   txt: 'notepad',
   ini: 'notepad',

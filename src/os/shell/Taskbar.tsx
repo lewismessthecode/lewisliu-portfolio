@@ -223,9 +223,16 @@ export default function Taskbar() {
         <button
           type="button"
           className="tray-icon tray-prank"
-          aria-label={prankOn ? '恶作剧：开（点击关闭）' : '恶作剧：关（点击开启）'}
-          onClick={() => patchSettings(os.settings, { prank: !prankOn })}
-          onPointerEnter={(event) => showTip(prankOn ? '恶作剧：开 — 关掉它？' : '恶作剧：关 — 想再看一次？', event.currentTarget)}
+          aria-label={prankOn ? '恶作剧：开（点一下试试，右键关闭）' : '恶作剧：关（点击开启）'}
+          onClick={() => {
+            if (prankOn) (window as unknown as { __l98prank?: () => void }).__l98prank?.()
+            else patchSettings(os.settings, { prank: true })
+          }}
+          onContextMenu={(e) => {
+            e.preventDefault()
+            patchSettings(os.settings, { prank: !prankOn })
+          }}
+          onPointerEnter={(event) => showTip(prankOn ? '点一下看看恶作剧；右键永久关闭' : '恶作剧已关闭 — 点击重新开启', event.currentTarget)}
           onPointerLeave={hideTip}
         >
           <img src={iconSrc('virus', 16)} width={16} height={16} alt="" style={{ opacity: prankOn ? 1 : 0.35 }} />

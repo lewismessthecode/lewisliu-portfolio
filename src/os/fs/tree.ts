@@ -126,7 +126,7 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
     exe('My Documents.lnk', 'explorer', 'documents', { path: 'C:\\My Documents', system: true }),
     exe('My Computer.lnk', 'explorer', 'computer', { path: 'My Computer', system: true }),
     exe('Recycle Bin.lnk', 'explorer', 'recycle', { path: 'Recycle Bin', system: true }),
-    exe('My Network Places.lnk', 'explorer', 'network', { path: 'My Computer', system: true }),
+    exe('My Network Places.lnk', 'explorer', 'network', { path: 'My Network Places', system: true }),
     exe('Internet Explorer.lnk', 'iexplore', 'globe', { system: true }),
     exe('Portfolio.lnk', 'iexplore', 'briefcase', { url: 'lewis://home' }),
     exe('Resume.lnk', 'wordpad', 'resume'),
