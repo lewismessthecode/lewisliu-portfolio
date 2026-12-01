@@ -80,3 +80,27 @@ export function formatPlayerTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return '00:00'
   return `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 }
+
+/** Public state + controls of the TTPlayer audio engine. */
+export interface PlayerState {
+  readonly playlist: readonly TTTrackItem[]
+  readonly selectedIndex: number
+  readonly currentTrack: TTTrackItem | undefined
+  readonly playing: boolean
+  readonly paused: boolean
+  readonly buffering: boolean
+  readonly time: number
+  readonly duration: number
+  readonly volume: number
+  readonly playMode: PlayMode
+  readonly error: string
+  readonly togglePlay: () => void
+  readonly stop: () => void
+  readonly prev: () => void
+  readonly next: () => void
+  readonly selectTrack: (index: number, autoplay?: boolean) => void
+  readonly seek: (seconds: number) => void
+  readonly setVolume: (volume: number) => void
+  readonly cyclePlayMode: () => void
+  readonly importFiles: (files: FileList | null) => void
+}

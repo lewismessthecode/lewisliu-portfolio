@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content'
-import type { SiteData } from './commands'
+import type { SiteData } from './site-types'
 import { profile } from './profile'
 
 export { profile }

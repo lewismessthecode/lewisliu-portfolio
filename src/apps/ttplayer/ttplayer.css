@@ -1,0 +1,74 @@
+/* TTPlayer skin: brushed metal + blue LCD. Uses system fonts like the 2005-era client. */
+.tt { width: 300px; display: flex; flex-direction: column; gap: 2px; font: 12px/1.3 Tahoma, 'SimSun', sans-serif; -webkit-font-smoothing: auto; }
+.tt-main, .tt-list {
+  border: 1px solid #2c3a4f;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px),
+    linear-gradient(#e4e9ef, #b7c2cf 48%, #a5b1bf 52%, #cdd5de);
+  box-shadow: inset 1px 1px #fff, inset -1px -1px #6f7d8e, 2px 2px 0 rgba(0,0,0,.35);
+  padding: 4px 7px 7px;
+}
+.tt-title { display: flex; align-items: center; gap: 4px; height: 18px; color: #1d2b40; font-weight: 700; cursor: move; touch-action: none; }
+.tt-title > span[data-drag] { flex: 1; }
+.tt-logo { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9fe3ff, #0c63b5); color: #fff; font-size: 10px; display: grid; place-items: center; }
+.tt-mini { width: 15px; height: 13px; padding: 0; border: 1px solid #45556b; border-radius: 3px; background: linear-gradient(#f5f7fa, #b8c3d0); font: 700 10px/1 Tahoma, sans-serif; color: #1d2b40; }
+.tt-mini:hover { background: linear-gradient(#fff, #d4dde8); }
+.tt-lcd {
+  margin-top: 3px;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 6px;
+  height: 66px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  background: linear-gradient(#0b2345, #123a6d);
+  box-shadow: inset 1px 1px 3px #000, 0 1px #fff;
+  color: #8fd8ff;
+  cursor: move;
+  touch-action: none;
+}
+.tt-lcd-left { display: flex; flex-direction: column; gap: 1px; }
+.tt-status { font-size: 10px; color: #4fb3ff; }
+.tt-time { font: 22px/1 'PixelLCD', monospace; color: #b8ecff; letter-spacing: 1px; text-shadow: 0 0 4px #3aa0ff; }
+.tt-spectrum { display: flex; align-items: flex-end; gap: 1px; height: 28px; }
+.tt-spectrum i { width: 4px; background: linear-gradient(0deg, #2a7fd4, #6ad3ff 60%, #e8fbff); }
+.tt-lcd-right { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.tt-marquee { overflow: hidden; white-space: nowrap; color: #e6f7ff; font-weight: 700; }
+.tt-marquee span { display: inline-block; }
+.tt-marquee span.is-scrolling { padding-left: 100%; animation: tt-marquee 12s linear infinite; }
+@keyframes tt-marquee { to { transform: translateX(-100%); } }
+.tt-meta { font-size: 11px; color: #6fb8e6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tt-error { margin-top: 3px; font-size: 11px; color: #800000; }
+.tt input[type='range'] { height: 14px; }
+.tt input[type='range']::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; box-shadow: inset 1px 1px #47566b; background: #e9eef3; }
+.tt input[type='range']::-webkit-slider-thumb { width: 10px; height: 12px; margin-top: -4px; border-radius: 3px; box-shadow: none; border: 1px solid #2c3a4f; background: linear-gradient(#fff, #9fb3c9); }
+.tt-seek { width: 100%; margin: 5px 0 3px; }
+.tt-controls { display: flex; align-items: center; gap: 3px; }
+.tt-controls > button:not(.tt-small) {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #2c3a4f;
+  background: radial-gradient(circle at 40% 30%, #fff, #c6d1dc 55%, #8796a8);
+  color: #1d2b40;
+  font-size: 11px;
+}
+.tt-controls > button:not(.tt-small):active { background: radial-gradient(circle at 50% 60%, #fff, #a9b6c4 60%, #74859a); }
+.tt-controls > .tt-play { width: 32px; height: 32px; font-size: 13px; }
+.tt-small { padding: 1px 5px; border: 1px solid #45556b; border-radius: 3px; background: linear-gradient(#f5f7fa, #b8c3d0); color: #1d2b40; font: 11px Tahoma, 'SimSun', sans-serif; }
+.tt-small.is-on { background: linear-gradient(#9fd2ff, #4b96d8); color: #fff; }
+.tt-vol { flex: 1; min-width: 40px; }
+.tt-list { padding: 4px 6px 6px; }
+.tt-list-head { display: flex; align-items: center; justify-content: space-between; height: 20px; color: #1d2b40; font-weight: 700; cursor: move; touch-action: none; }
+.tt-tracks { list-style: none; margin: 3px 0 0; padding: 2px 0; height: 190px; overflow-y: auto; background: #0e2343; border-radius: 3px; box-shadow: inset 1px 1px 3px #000; color: #9fd3f6; }
+.tt-tracks li { display: grid; grid-template-columns: 26px 1fr auto; gap: 4px; padding: 1px 6px; cursor: default; white-space: nowrap; }
+.tt-tracks li:hover { background: #1a3d6c; }
+.tt-tracks li.is-current { color: #ffffff; background: #275ea3; }
+.tt-name { overflow: hidden; text-overflow: ellipsis; }
+.tt-n, .tt-era { color: #5f95c4; font-size: 11px; }
+.tt-tracks::-webkit-scrollbar { width: 8px !important; }
+.tt-tracks::-webkit-scrollbar-button { display: none !important; }
+.tt-tracks::-webkit-scrollbar-track { background: #0e2343 !important; }
+.tt-tracks::-webkit-scrollbar-thumb { background: #3e6fa8 !important; box-shadow: none !important; border-radius: 4px; }

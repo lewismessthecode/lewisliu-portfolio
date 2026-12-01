@@ -1,0 +1,179 @@
+import { useEffect, useRef, useState } from 'react'
+import { iconSrc } from '../icons/icons'
+import { useOs } from '../kernel'
+import { AccessLabel, Menu, type MenuEntry } from '../ui/Menu'
+
+interface StartItem {
+  readonly label: string
+  readonly icon: string
+  readonly onSelect?: () => void
+  readonly items?: readonly MenuEntry[]
+}
+
+export default function StartMenu({ onClose }: { readonly onClose: () => void }) {
+  const os = useOs()
+  const ref = useRef<HTMLDivElement>(null)
+  const [sub, setSub] = useState<{ index: number; x: number; y: number; flipX: number } | null>(null)
+  const timer = useRef(0)
+
+  const launch = (appId: string, options?: Parameters<typeof os.launch>[1]) => () => os.launch(appId, options)
+  const url = (href: string) => () => os.launch('iexplore', { props: { url: href, nonce: Date.now() } })
+
+  const games: MenuEntry[] = [
+    { label: 'Minesweeper', icon: 'mine', onSelect: launch('minesweeper') },
+    { label: 'Ship It! Pinball', icon: 'pinball', onSelect: launch('pinball') },
+    { label: 'Snake', icon: 'snake', onSelect: launch('snake') },
+    { label: 'Blocks', icon: 'blocks', onSelect: launch('blocks') },
+  ]
+  const programs: MenuEntry[] = [
+    {
+      label: 'Accessories',
+      icon: 'programs',
+      items: [
+        { label: 'Entertainment', icon: 'programs', items: [{ label: 'TTPlayer 千千静听', icon: 'cd', onSelect: launch('ttplayer') }] },
+        { label: 'Games', icon: 'programs', items: games },
+        { label: 'System Tools', icon: 'programs', items: [{ label: 'System Information', icon: 'computer', onSelect: launch('sysprops') }] },
+        { label: 'Notepad', icon: 'notepad', onSelect: launch('notepad') },
+        { label: 'WordPad', icon: 'resume', onSelect: launch('wordpad') },
+      ],
+    },
+    { label: 'Online Services', icon: 'programs', items: [{ label: 'QQ2008', icon: 'qq', onSelect: launch('qq') }] },
+    { label: 'StartUp', icon: 'programs', items: [{ label: '(Empty)', disabled: true }] },
+    { label: 'Internet Explorer', icon: 'globe', onSelect: launch('iexplore') },
+    { label: 'MS-DOS Prompt', icon: 'dos', onSelect: launch('dos') },
+    { label: 'Windows Explorer', icon: 'folderOpen', onSelect: launch('explorer', { props: { path: 'C:\\' } }) },
+  ]
+  const favorites: MenuEntry[] = [
+    { label: 'Channels', icon: 'programs', items: [{ label: '(Empty)', disabled: true }] },
+    { label: 'Links', icon: 'programs', items: [
+      { label: 'GitHub', icon: 'globe', onSelect: url('https://github.com/lewismessthecode') },
+      { label: 'Jotion', icon: 'globe', onSelect: url('https://joootion.vercel.app/demo') },
+    ] },
+    { label: 'My Portfolio', icon: 'globe', onSelect: url('lewis://home') },
+  ]
+  const documents: MenuEntry[] = [
+    { label: 'My Documents', icon: 'documents', onSelect: launch('explorer', { props: { path: 'C:\\My Documents' }, key: 'C:\\My Documents' }) },
+    'sep',
+    { label: 'README.TXT', icon: 'notepad', onSelect: () => os.openPath('C:\\My Documents\\README.TXT') },
+    { label: 'Resume.doc', icon: 'resume', onSelect: launch('wordpad') },
+  ]
+  const settings: MenuEntry[] = [
+    { label: '&Control Panel', icon: 'controlPanel', onSelect: launch('control') },
+    { label: '&Display', icon: 'settings', onSelect: launch('display') },
+    { label: '&Taskbar & Start Menu...', icon: 'settings', onSelect: launch('display') },
+  ]
+  const find: MenuEntry[] = [
+    { label: '&Files or Folders...', icon: 'find', onSelect: launch('explorer', { props: { path: 'C:\\My Documents\\Projects' } }) },
+    { label: 'On the &Internet...', icon: 'globe', onSelect: url('lewis://search') },
+    { label: '&People...', icon: 'user', onSelect: launch('qq') },
+  ]
+
+  const items: Array<StartItem | 'sep'> = [
+    { label: 'Lewis98 &Update', icon: 'globe', onSelect: url('https://github.com/lewismessthecode') },
+    'sep',
+    { label: '&Programs', icon: 'programs', items: programs },
+    { label: 'F&avorites', icon: 'folder', items: favorites },
+    { label: '&Documents', icon: 'documents', items: documents },
+    { label: '&Settings', icon: 'settings', items: settings },
+    { label: '&Find', icon: 'find', items: find },
+    { label: '&Help', icon: 'help', onSelect: () => os.openPath('C:\\My Documents\\README.TXT') },
+    { label: '&Run...', icon: 'run', onSelect: () => os.showRun() },
+    'sep',
+    { label: '&Log Off Lewis...', icon: 'key', onSelect: () => os.requestShutdown() },
+    { label: 'Sh&ut Down...', icon: 'shutdown', onSelect: () => os.requestShutdown() },
+  ]
+
+  useEffect(() => {
+    const onDown = (event: PointerEvent) => {
+      const target = event.target as Element
+      if (!target.closest('.start-menu, .menu, .start-btn')) onClose()
+    }
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    document.addEventListener('pointerdown', onDown, true)
+    document.addEventListener('keydown', onKey)
+    ref.current?.querySelector<HTMLButtonElement>('.start-item')?.focus()
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true)
+      document.removeEventListener('keydown', onKey)
+      window.clearTimeout(timer.current)
+    }
+  }, [onClose])
+
+  const openSub = (index: number, el: HTMLElement) => {
+    const r = el.getBoundingClientRect()
+    setSub({ index, x: r.right - 2, y: r.top - 3, flipX: r.left })
+  }
+
+  const current = sub ? items[sub.index] : null
+
+  return (
+    <div
+      className="start-menu"
+      ref={ref}
+      role="menu"
+      onContextMenu={(event) => event.preventDefault()}
+      onClick={(event) => {
+        const item = (event.target as Element).closest('.menu-item')
+        if (item && !item.hasAttribute('aria-haspopup')) onClose()
+      }}
+    >
+      <div className="start-banner" aria-hidden="true">
+        <span>
+          <b>Lewis</b>98
+        </span>
+      </div>
+      <div className="start-items">
+        {items.map((item, index) =>
+          item === 'sep' ? (
+            <div key={`sep-${index}`} className="menu-sep" />
+          ) : (
+            <button
+              key={item.label}
+              type="button"
+              role="menuitem"
+              className={`start-item${sub?.index === index ? ' is-open' : ''}`}
+              onPointerEnter={(event) => {
+                const el = event.currentTarget
+                el.focus({ preventScroll: true })
+                window.clearTimeout(timer.current)
+                timer.current = window.setTimeout(() => (item.items ? openSub(index, el) : setSub(null)), item.items ? 120 : 250)
+              }}
+              onKeyDown={(event) => {
+                const all = [...(ref.current?.querySelectorAll<HTMLButtonElement>('.start-item') ?? [])]
+                const at = all.indexOf(event.currentTarget)
+                if (event.key === 'ArrowDown') all[(at + 1) % all.length].focus()
+                else if (event.key === 'ArrowUp') all[(at - 1 + all.length) % all.length].focus()
+                else if (event.key === 'ArrowRight' && item.items) openSub(index, event.currentTarget)
+              }}
+              onClick={(event) => {
+                if (item.items) openSub(index, event.currentTarget)
+                else {
+                  onClose()
+                  item.onSelect?.()
+                }
+              }}
+            >
+              <img src={iconSrc(item.icon, 32)} width={32} height={32} alt="" />
+              <span className="start-label">
+                <AccessLabel text={item.label} />
+              </span>
+              {item.items && <i className="mi-sub" />}
+            </button>
+          ),
+        )}
+      </div>
+      {sub && current && current !== 'sep' && current.items && (
+        <Menu
+          key={sub.index}
+          items={current.items}
+          x={sub.x}
+          y={sub.y}
+          flipX={sub.flipX}
+          level={1}
+          autoFocus={false}
+          onClose={() => setSub(null)}
+        />
+      )}
+    </div>
+  )
+}

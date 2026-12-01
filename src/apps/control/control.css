@@ -1,0 +1,27 @@
+.display-props { width: 404px; max-width: 100vw; }
+.dp-pane { display: flex; flex-direction: column; gap: 8px; min-height: 330px; }
+.dp-row { display: flex; align-items: center; gap: 8px; }
+.dp-col { display: flex; flex-direction: column; gap: 4px; }
+.dp-list { height: 92px; }
+.monitor { position: relative; width: 184px; height: 168px; margin: 4px auto 0; }
+.monitor::before { content: ''; position: absolute; left: 0; top: 0; width: 184px; height: 140px; background: var(--face); box-shadow: var(--bevel-raised), 2px 2px 0 #000; }
+.monitor-screen { position: absolute; left: 16px; top: 16px; width: 152px; height: 112px; overflow: hidden; background: var(--desktop); box-shadow: inset 1px 1px #000; }
+.monitor-screen .wallpaper { position: absolute; inset: 0; background-size: cover; }
+.monitor-base { position: absolute; left: 62px; top: 140px; width: 60px; height: 12px; background: var(--face); box-shadow: var(--bevel-raised); }
+.monitor-base::after { content: ''; position: absolute; left: -30px; top: 12px; width: 120px; height: 14px; background: var(--face); box-shadow: var(--bevel-raised); }
+.dp-preview { position: relative; height: 150px; box-shadow: var(--bevel-field); padding: 2px; overflow: hidden; }
+.dp-preview .cap-btn { display: inline-block; }
+.sysprops { width: 404px; max-width: 100vw; }
+.sysprops-pane { display: flex; gap: 16px; min-height: 300px; }
+.sysprops-art { flex: none; width: 150px; display: grid; place-items: center; }
+.sysprops-text p { margin: 0 0 2px; }
+.sysprops-text h3 { margin: 10px 0 2px; font-size: 12px; font-weight: 400; }
+.sysprops-text h3:first-child { margin-top: 0; }
+.sysprops-text .indent { padding-left: 22px; }
+.datetime { width: 380px; max-width: 100vw; }
+.dt-pane { display: flex; gap: 12px; min-height: 230px; }
+.dt-cal { display: grid; grid-template-columns: repeat(7, 22px); gap: 0; background: var(--window); box-shadow: var(--bevel-field); padding: 3px; text-align: center; align-content: start; }
+.dt-cal > span { line-height: 18px; }
+.dt-cal > .head { background: var(--shadow); color: #fff; }
+.dt-cal > .today { background: var(--select); color: var(--select-text); }
+.dt-clock { width: 150px; height: 150px; }

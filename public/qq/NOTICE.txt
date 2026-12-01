@@ -1,1 +1,9 @@
-Classic QQ UI icons, avatars, and QQ Show assets sourced from https://github.com/mengkunsoft/QQ2006 (for non-commercial educational/nostalgic portfolio use).
+QQ2008 skin bitmaps (window frames, buttons, toolbar icons, avatars, QQ Show) are from the
+original QQ 2007/2008 default blue skin, collected via https://github.com/mengkunsoft/QQ2006 and
+justtobeliev1/workbuddy-qq2008-theme. © Tencent. Used for a non-commercial, nostalgic portfolio.
+
+Asset audit (Dec 2026): every bitmap in img/ belongs to the same 2007/2008 blue skin family, except
+BackgroundTitleLeft.png, whose baked-in "QQ 2006" caption is masked in CSS (the title "QQ2008" is
+drawn as text instead). Emoticons are original pixel art (src/apps/qq/emoticons.ts).
+
+Level icons (img/level/*): BkHumor/qqLevel.js. Desktop pet sprite sheet (pet/): chenboos5/QQpet-codex.

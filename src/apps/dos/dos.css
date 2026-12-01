@@ -1,0 +1,26 @@
+.dos { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+.dos-toolbar select { min-height: 20px; padding: 1px 20px 1px 3px; width: 72px; }
+.dos-screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #000;
+  color: #c0c0c0;
+  font: 12px/14px 'L98 Pixel', 'Fixedsys', monospace;
+  padding: 2px 4px;
+  box-shadow: var(--bevel-field);
+  cursor: text;
+  user-select: text;
+}
+.dos-screen pre { margin: 0; font: inherit; white-space: pre-wrap; word-break: break-all; }
+.dos-err { color: #c0c0c0; }
+.dos-hi { color: #fff; }
+.dos-input { display: flex; position: relative; }
+.dos-input span { white-space: pre; }
+.dos-typed { white-space: pre-wrap; word-break: break-all; }
+.dos-input input { position: absolute; inset: 0; opacity: 0; width: 100%; min-height: 0 !important; caret-color: transparent; }
+.dos-cursor { display: inline-block; width: 8px; height: 2px; background: #c0c0c0; vertical-align: -1px; animation: dos-blink 1s steps(1) infinite; }
+@keyframes dos-blink { 50% { opacity: 0; } }
+.window.is-maximized.app-dos { background: #000; }
+.window.is-maximized.app-dos > .title-bar, .window.is-maximized.app-dos .dos-toolbar { display: none; }
+.window.is-maximized.app-dos .dos-screen { box-shadow: none; font-size: 16px; line-height: 18px; padding: 8px 12px; }

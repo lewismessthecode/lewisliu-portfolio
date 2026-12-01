@@ -1,4 +1,4 @@
-import type { SiteData } from './commands'
+import type { SiteData } from './site-types'
 
 export type ParsedGitHubTarget =
   | { readonly kind: 'profile'; readonly owner: string }

@@ -1,0 +1,66 @@
+---
+import { readdir } from 'node:fs/promises'
+import Lewis98 from './Lewis98'
+import Homepage from '../apps/iexplore/Homepage.astro'
+import { getSiteData, profile } from '../lib/site-data'
+import { glyphCss } from './icons/glyphs'
+import enResumeHtml from '../data/resume/resume.en.html?raw'
+import zhResumeHtml from '../data/resume/resume.zh.html?raw'
+import './theme/win98.css'
+import './theme/shell.css'
+import '../apps/iexplore/homepage.css'
+
+const [data, audioFiles] = await Promise.all([
+  getSiteData(),
+  readdir('public/audio', { withFileTypes: true }).catch(() => []),
+])
+const tracks = audioFiles
+  .filter((file) => file.isFile() && file.name !== 'Lewis FM - Teal After Hours.mp3' && /\.(mp3|m4a|ogg|wav)$/i.test(file.name))
+  .sort((a, b) => a.name.localeCompare(b.name))
+  .map((file) => {
+    const label = file.name.replace(/\.[^.]+$/, '')
+    const divider = label.indexOf(' - ')
+    return {
+      url: `/audio/${encodeURIComponent(file.name)}`,
+      artist: divider < 0 ? '' : label.slice(0, divider),
+      title: divider < 0 ? label : label.slice(divider + 3),
+    }
+  })
+const resumeBody = (html: string) => html.match(/<main>([\s\S]*?)<\/main>/)?.[1].trim() ?? ''
+const resumePages = { en: resumeBody(enResumeHtml), zh: resumeBody(zhResumeHtml) }
+const canonicalUrl = new URL(Astro.url.pathname, 'https://lewisliu.space/').href
+const title = `${profile.name} · Lewis98`
+---
+<!doctype html>
+<html lang="en" data-boot>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={profile.description} />
+    <meta name="theme-color" content="#008080" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={profile.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" href="/fonts/FusionPixel12.woff2" as="font" type="font/woff2" crossorigin />
+    <style set:html={glyphCss}></style>
+    <script is:inline>
+      // Hide the desktop until React decides whether to show the boot sequence (first visit per session).
+      try {
+        if (sessionStorage.getItem('l98.booted') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.removeAttribute('data-boot')
+      } catch (e) {
+        document.documentElement.removeAttribute('data-boot')
+      }
+      setTimeout(function () { document.documentElement.removeAttribute('data-boot') }, 4000)
+    </script>
+    <noscript><style>html[data-boot] .desk, html[data-boot] .taskbar { visibility: visible !important; }</style></noscript>
+  </head>
+  <body>
+    <Lewis98 client:load data={data} tracks={tracks} resumePages={resumePages}><Homepage /></Lewis98>
+  </body>
+</html>
