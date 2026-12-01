@@ -12,7 +12,6 @@ export const PROGRAMS: Record<string, string> = {
   minesweeper: 'minesweeper',
   snake: 'snake',
   blocks: 'blocks',
-  pinball: 'pinball',
   sol: 'solitaire',
   solitaire: 'solitaire',
   qq: 'qq',

@@ -19,7 +19,7 @@ const TABS = [
 
 const APP_BUTTONS: Array<{ img: string; label: string; app?: string }> = [
   { img: 'MobileMsgButton', label: '移动QQ' },
-  { img: 'GameButton', label: 'QQ游戏', app: 'pinball' },
+  { img: 'GameButton', label: 'QQ游戏', app: 'solitaire' },
   { img: 'QQMusicButton', label: 'QQ音乐', app: 'ttplayer' },
   { img: 'TTButton', label: 'TT浏览器', app: 'iexplore' },
   { img: 'ChatRoomButton', label: '聊天室' },

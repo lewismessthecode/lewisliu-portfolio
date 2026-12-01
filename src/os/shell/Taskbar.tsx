@@ -130,7 +130,7 @@ export default function Taskbar() {
       <div className="toolbar-grip" />
       <div className="quick-launch">
         {[
-          { icon: 'desktop', label: 'Show Desktop', onClick: () => os.wm.minimizeAll() },
+          { icon: 'desktop', label: 'Show Desktop', onClick: () => os.wm.toggleDesktop() },
           { icon: 'globe', label: 'Launch Internet Explorer Browser', onClick: () => os.launch('iexplore') },
           { icon: 'qq', label: 'QQ2008', onClick: () => os.launch('qq') },
           { icon: 'cd', label: 'TTPlayer 千千静听', onClick: () => os.launch('ttplayer') },

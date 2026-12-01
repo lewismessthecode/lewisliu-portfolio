@@ -112,6 +112,9 @@ export function createWm(
     }
   }
 
+  /** Windows hidden by the last "Show Desktop" click (in z-order), restored by the next one. */
+  let hiddenByDesktop: string[] | null = null
+
   const store = createStore<WmState>(() => ({
     windows: {},
     order: [],
@@ -326,6 +329,19 @@ export function createWm(
 
     minimizeAll() {
       for (const id of Object.keys(getState().windows)) api.minimize(id)
+    },
+
+    /** Quick Launch "Show Desktop": minimize everything; a second click brings the same windows back. */
+    toggleDesktop() {
+      const s = getState()
+      const visible = s.order.filter((id) => s.windows[id] && s.windows[id].state !== 'minimized')
+      if (visible.length) {
+        hiddenByDesktop = visible
+        for (const id of visible) api.minimize(id)
+      } else if (hiddenByDesktop) {
+        for (const id of hiddenByDesktop) if (getState().windows[id]) api.restore(id)
+        hiddenByDesktop = null
+      }
     },
 
     closeAll() {

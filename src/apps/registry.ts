@@ -16,7 +16,6 @@ export const APPS: readonly AppManifest[] = [
   { id: 'snake', title: 'Snake', icon: 'snake', singleton: true, resizable: false, autoSize: true, defaultSize: { w: 340, h: 420 }, load: () => import('./games/Snake') },
   { id: 'blocks', title: 'Blocks', icon: 'blocks', singleton: true, resizable: false, autoSize: true, keepSizeOnMobile: true, defaultSize: { w: 340, h: 460 }, load: () => import('./games/Blocks') },
   { id: 'solitaire', title: 'Solitaire', icon: 'cards', singleton: true, resizable: true, placement: 'center', defaultSize: { w: 620, h: 560 }, minSize: { w: 320, h: 400 }, load: () => import('./solitaire/Solitaire') },
-  { id: 'pinball', title: 'Ship It! Pinball', icon: 'pinball', singleton: true, resizable: false, autoSize: true, placement: 'center', defaultSize: { w: 600, h: 520 }, load: () => import('./pinball/Pinball') },
   { id: 'ttplayer', title: '千千静听', icon: 'cd', singleton: true, chrome: 'custom', resizable: false, autoSize: true, keepSizeOnMobile: true, placement: 'right', defaultSize: { w: 340, h: 420 }, load: () => import('./ttplayer/TTPlayer') },
   { id: 'qq', title: 'QQ2008', icon: 'qq', singleton: true, chrome: 'custom', resizable: false, autoSize: true, keepSizeOnMobile: true, placement: 'center', defaultSize: { w: 330, h: 250 }, load: () => import('./qq/QQLogin') },
   { id: 'qqpanel', title: 'QQ2008', icon: 'qq', singleton: true, chrome: 'custom', dockable: true, keepSizeOnMobile: true, placement: 'right', defaultSize: { w: 232, h: 560 }, minSize: { w: 200, h: 360 }, load: () => import('./qq/QQPanel') },

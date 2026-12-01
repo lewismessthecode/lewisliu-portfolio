@@ -11,7 +11,6 @@ The portfolio itself is a circa-2000 personal home page served inside Internet E
 | **Internet Explorer** | Opens on the portfolio home page (`lewis://home`). Also shows per-project pages, Lewis Search, and a GitHub repo/profile viewer (via the GitHub API, since github.com can't be framed). |
 | **QQ2008** | Login → buddy panel → one chat window per buddy. Emoticons, font styles, 窗口抖动 (nudge), unread tray flashing, QQ Show. Drag the panel to the top/left/right edge to dock it: it auto-hides into a sliver and slides back on hover. Scripted friends live in `src/lib/qq-bot.ts`. |
 | **TTPlayer 千千静听** | YouTube-backed classics plus local files. Keeps playing with the window closed. |
-| **Ship It! Pinball** | An original table rendered in a shaded, perspective-tilted 3D style: F-I-X rollover lanes, project stand-up targets, a DEPLOY saucer, multiball, ball save, tilt, and promotions from Intern to Staff Engineer. Physics by planck.js. |
 | **Solitaire** | Klondike with original card art: draw one/three, standard or Vegas scoring, undo, drag-and-drop, double-click (or tap) to send cards home. |
 | **Minesweeper / Snake / Blocks** | Classic rules in Win2000 chrome. Best scores are saved locally. |
 | **Command Prompt** | `DIR`, `CD`, `TYPE`, `MD`, `DEL`, `START`, plus `ABOUT`, `PROJECTS`, `SKILLS`, `CONTACT`. `/terminal?cmd=…` opens it and runs the command. |
@@ -52,12 +51,12 @@ Adding a program means adding a folder under `src/apps/` and an entry in `src/ap
 | Command | Action |
 | :-- | :-- |
 | `npm run dev` | Start the dev server (`localhost:4321`) |
-| `npm test` | Unit tests: window manager (incl. docking), file system (incl. Recycle Bin), Command Prompt, Solitaire rules, pinball physics, icons, QQ bot |
+| `npm test` | Unit tests: window manager (incl. docking), file system (incl. Recycle Bin), Command Prompt, Solitaire rules, icons, QQ bot |
 | `npm run build` | Build the static site into `./dist/` |
 | `npx tsc --noEmit` | Type-check |
 
 ## Assets and licences
 
 - **Fonts:** UI uses the system Tahoma (Verdana / 微软雅黑 / 苹方 fallbacks). Fusion Pixel 12px (SIL OFL 1.1) is kept for text-mode screens.
-- **Icons, sounds and startup theme, splash, pinball table, playing cards:** all original. Drawn or synthesized in code.
+- **Icons, sounds and startup theme, splash, playing cards:** all original. Drawn or synthesized in code.
 - **QQ2008 skin bitmaps:** see `public/qq/NOTICE.txt`. These are the original client's skin images (© Tencent), used here for a non-commercial nostalgic portfolio.

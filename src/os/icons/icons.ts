@@ -120,14 +120,6 @@ const icons = {
     p.rect(20, 6, 10, 10, bevel('G', 'e'))
     p.rect(11, 15, 10, 10, bevel('a', 't'))
   },
-  pinball(p) {
-    p.poly([[2, 23], [21, 26], [21, 30], [2, 29]], bevel('r', 'm', 'z'))
-    p.circle(20, 12, 10, bevel('s'))
-    p.rect(14, 6, 4, 3, 'w')
-    p.dot(25, 3, 'y')
-    p.dot(29, 6, 'y')
-    p.dot(4, 10, 'y')
-  },
   controlPanel(p) {
     folder(p)
     littleWindow(p, 11, 12, 17, 13)
@@ -252,12 +244,6 @@ const icons = {
     p.circle(16, 16, 14, bevel('w', 's', 'w'))
     p.rect(15, 6, 2, 11, 'k')
     p.rect(15, 15, 9, 2, 'k')
-  },
-  joystick(p) {
-    p.rect(3, 22, 26, 8, bevel('s'))
-    p.rect(14, 8, 4, 15, { fill: 'k' })
-    p.circle(16, 7, 5, bevel('r', 'm', 'z'))
-    p.circle(24, 24, 2, 'r')
   },
   floppy(p) {
     p.rect(4, 3, 24, 26, bevel('n', 'k', 'b'))
@@ -481,14 +467,6 @@ const win2k = {
     }
     card(3, 3, 'spade')
     card(14, 8, 'heart')
-  },
-  pinball(p) {
-    p.rect(3, 2, 26, 28, { fill: p.vgrad(2, 30, '#1a3f8f', '#0b1f4a'), outline: '#0a1430' })
-    p.circle(20, 10, 4, { fill: p.radial(19, 9, 5, '#ff8080', '#b00000'), outline: '#600000' })
-    p.circle(10, 13, 3, { fill: p.radial(9, 12, 4, '#ffe680', '#c08a00'), outline: '#604000' })
-    p.poly([[5, 25], [14, 27.5], [14, 29], [5, 28]], { fill: '#f2f2f2', outline: '#a00000' })
-    p.poly([[27, 25], [18, 27.5], [18, 29], [27, 28]], { fill: '#f2f2f2', outline: '#a00000' })
-    p.circle(15, 19, 3.4, { fill: p.radial(14, 18, 4.5, '#ffffff', '#6f7486'), outline: '#3a3d48' })
   },
   programs(p) {
     folder2k(p)

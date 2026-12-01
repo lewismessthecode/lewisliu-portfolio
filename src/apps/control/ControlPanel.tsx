@@ -9,7 +9,6 @@ const APPLETS = [
   { name: 'System', icon: 'computer', app: 'sysprops', about: 'Provides system information about this computer and its owner.' },
   { name: 'Date/Time', icon: 'clock', app: 'datetime', about: 'Sets the date, time, and time zone for your computer.' },
   { name: 'Sounds', icon: 'speaker', app: 'display', about: 'Turns system sounds on or off.' },
-  { name: 'Game Controllers', icon: 'joystick', app: 'pinball', about: 'Sets up game controllers. (Opens Pinball for testing.)' },
   { name: 'Internet', icon: 'globe', app: 'iexplore', about: 'Configures your Internet display and connection settings.' },
 ] as const
 

@@ -87,7 +87,7 @@ export default function QQChat({ win, active }: AppProps) {
             key={t}
             type="button"
             title={BIG_LABEL[t]}
-            onClick={() => (t === 'Music' ? os.launch('ttplayer') : t === 'Game' ? os.launch('pinball') : void os.msgBox({ title: BIG_LABEL[t], icon: 'info', text: `${buddy.name} 当前无法接受${BIG_LABEL[t]}请求。` }))}
+            onClick={() => (t === 'Music' ? os.launch('ttplayer') : t === 'Game' ? os.launch('solitaire') : void os.msgBox({ title: BIG_LABEL[t], icon: 'info', text: `${buddy.name} 当前无法接受${BIG_LABEL[t]}请求。` }))}
           >
             <img src={`/qq/img/im/${t === 'BlackList' ? 'IMBigToolBarBlackList' : `IMBigToolbar${t}`}.png`} width={24} height={24} alt={BIG_LABEL[t]} />
           </button>

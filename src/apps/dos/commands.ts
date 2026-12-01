@@ -74,7 +74,7 @@ function help(s: DosSession) {
       'SKILLS   Tools of the trade     CONTACT   Get in touch',
       'RESUME   Open Resume.doc        WHOAMI    Current user',
       '',
-      'You can also type a program name: NOTEPAD, WINMINE, PINBALL, QQ ...',
+      'You can also type a program name: NOTEPAD, WINMINE, SOL, QQ ...',
     ].join('\n'),
   )
 }

@@ -59,6 +59,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
   -webkit-tap-highlight-color: transparent;
 }
 .l98 :where(h1, h2, h3, h4, p, ul, ol, figure, fieldset) { margin: 0; }
+/* Author display rules (e.g. .window { display: flex }) must never beat the hidden attribute —
+   minimized windows and closed panels rely on it. */
+.l98 [hidden] { display: none !important; }
 .l98 :where(input, textarea, select, button) { font: inherit; color: inherit; }
 .l98 :where(input, textarea, [contenteditable]) { user-select: text; -webkit-user-select: text; }
 .l98 img[src^="data:"] { image-rendering: pixelated; }

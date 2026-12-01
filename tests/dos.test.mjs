@@ -27,7 +27,7 @@ function session() {
 test('8.3 short names', () => {
   assert.deepEqual(shortName('README.TXT', false), { stem: 'README', ext: 'TXT' })
   assert.deepEqual(shortName('My Documents', true), { stem: 'MYDOCU~1', ext: '' })
-  assert.deepEqual(shortName('Ship It! Pinball.lnk', false), { stem: 'SHIPIT~1', ext: 'LNK' })
+  assert.deepEqual(shortName('Command Prompt.lnk', false), { stem: 'COMMAN~1', ext: 'LNK' })
 })
 
 test('CD and DIR walk the shared file system', () => {
@@ -65,8 +65,8 @@ test('MD / DEL obey write protection', () => {
 test('program names launch apps; unknown commands error', () => {
   const { s, out, launched } = session()
   runDos(s, 'winmine')
-  runDos(s, 'start pinball')
-  assert.deepEqual(launched.map((l) => l[0]), ['minesweeper', 'pinball'])
+  runDos(s, 'start sol')
+  assert.deepEqual(launched.map((l) => l[0]), ['minesweeper', 'solitaire'])
   runDos(s, 'frobnicate')
   assert.equal(out.at(-1), 'Bad command or file name')
 })
