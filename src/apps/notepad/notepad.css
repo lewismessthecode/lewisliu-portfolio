@@ -1,4 +1,11 @@
 .notepad { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .notepad-text { flex: 1; min-height: 0; width: 100%; font: 13px/16px var(--font-console) !important; padding: 2px 4px !important; overflow: auto; }
 .notepad-text.nowrap { white-space: pre; overflow-wrap: normal; }
-.notepad-saveas { position: absolute; left: 50%; top: 40px; translate: -50% 0; width: 300px; z-index: 3; }
+
+
+.notepad-status { display: flex; gap: 12px; padding: 2px 6px; border-top: 1px solid var(--shadow); background: var(--face); font-size: 11px; }
+.notepad-dialog { position: absolute; left: 50%; top: 40px; translate: -50% 0; width: 320px; z-index: 3; background: var(--face); box-shadow: var(--bevel-raised); padding: 2px; }
+.notepad-dialog-title { display: flex; justify-content: space-between; align-items: center; height: 18px; padding: 0 4px; background: linear-gradient(90deg, var(--caption-a1), var(--caption-a2)); color: #fff; font-weight: 700; }
+.notepad-dialog-title button { border: 0; background: none; color: #fff; font-size: 14px; line-height: 1; }
+.notepad-dialog .dlg label { display: flex; align-items: center; gap: 6px; }
+.notepad-dialog .dlg input { flex: 1; }

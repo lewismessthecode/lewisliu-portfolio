@@ -9,7 +9,7 @@ import { useTTPlayerEngine } from '../lib/use-ttplayer-engine'
 import { createFs, parentOf, type FsNode } from './fs/fs'
 import { buildTree } from './fs/tree'
 import { gridToDataUri } from './icons/pixel'
-import { associationFor, OsContext, type MsgBoxOptions, type Os } from './kernel'
+import { associationFor, OsContext, runCloseGuard, type MsgBoxOptions, type Os } from './kernel'
 import { PlayerContext } from './player'
 import { createSettings, hydrateSettings, PATTERNS, SCHEMES } from './settings'
 import DesktopIcons from './shell/DesktopIcons'
@@ -235,7 +235,7 @@ export default function LewisOS({
       if (event.altKey && event.key === 'F4') {
         event.preventDefault()
         const active = kernel.wm.getState().active
-        if (active) kernel.wm.close(active)
+        if (active && runCloseGuard(active)) kernel.wm.close(active)
         else setPhase('confirm')
       }
     }

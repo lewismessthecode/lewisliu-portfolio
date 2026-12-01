@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { iconSrc } from '../icons/icons'
-import { useOs, useSettings, type AppManifest, type AppProps } from '../kernel'
+import { runCloseGuard, useOs, useSettings, type AppManifest, type AppProps } from '../kernel'
 import { Menu, type MenuEntry } from '../ui/Menu'
 import type { Rect, WinInstance } from './store'
 
@@ -178,7 +178,7 @@ export default function Window({
       { label: 'Mi&nimize', disabled: chrome === 'dialog', onSelect: () => wm.minimize(win.id) },
       { label: 'Ma&ximize', disabled: maximized || !resizable, onSelect: () => wm.toggleMaximize(win.id) },
       'sep',
-      { label: '&Close', shortcut: 'Alt+F4', bold: true, onSelect: () => wm.close(win.id) },
+      { label: '&Close', shortcut: 'Alt+F4', bold: true, onSelect: () => runCloseGuard(win.id) && wm.close(win.id) },
     ],
     [maximized, resizable, chrome, wm, win.id],
   )
@@ -284,7 +284,7 @@ export default function Window({
                 </>
               )}
               {chrome === 'dialog' && manifest.help && <button type="button" className="cap-btn cap-help" aria-label="Help" />}
-              <button type="button" className="cap-btn cap-close" aria-label="Close" onClick={() => wm.close(win.id)} />
+              <button type="button" className="cap-btn cap-close" aria-label="Close" onClick={() => runCloseGuard(win.id) && wm.close(win.id)} />
             </div>
           </div>
         )}

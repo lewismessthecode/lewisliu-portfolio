@@ -49,6 +49,17 @@ export interface Os {
   showRun(): void
 }
 
+/** Apps can veto a window close (e.g. Notepad with unsaved changes). */
+const closeGuards = new Map<string, () => boolean>()
+export function registerCloseGuard(winId: string, guard: (() => boolean) | null): void {
+  if (guard) closeGuards.set(winId, guard)
+  else closeGuards.delete(winId)
+}
+export function runCloseGuard(winId: string): boolean {
+  const guard = closeGuards.get(winId)
+  return guard ? guard() : true
+}
+
 export const OsContext = createContext<Os | null>(null)
 
 export function useOs(): Os {

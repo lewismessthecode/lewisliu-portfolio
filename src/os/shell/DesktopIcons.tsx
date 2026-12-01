@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
+import { useStore } from 'zustand'
 import { basename, DESKTOP, displayName, join, type FsNode } from '../fs/fs'
+import { clipboardStore, pasteInto, setClipboard } from '../clipboard'
 import { iconSrc } from '../icons/icons'
 import { useFsVersion, useOs } from '../kernel'
 import { Menu, type MenuEntry } from '../ui/Menu'
@@ -30,6 +32,7 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
   const [positions, setPositions] = useState<Record<string, Pos>>({})
   const [marquee, setMarquee] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number; target: FsNode | null } | null>(null)
+  const clip = useStore(clipboardStore)
   const [drag, setDrag] = useState<{ name: string; dx: number; dy: number } | null>(null)
   const dragRef = useRef<{ name: string; startX: number; startY: number; moved: boolean } | null>(null)
   const areaRef = useRef<HTMLDivElement>(null)
@@ -124,8 +127,15 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
         'sep',
         { label: 'Re&fresh', onSelect: () => setSelected(new Set()) },
         'sep',
-        { label: '&Paste', disabled: true },
-        { label: 'Paste &Shortcut', disabled: true },
+        {
+          label: '&Paste',
+          shortcut: 'Ctrl+V',
+          disabled: !clip.paths.length,
+          onSelect: () => {
+            const n = pasteInto(fs, DESKTOP)
+            if (n) setSelected(new Set())
+          },
+        },
         'sep',
         {
           label: 'Ne&w',
@@ -164,12 +174,22 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
       ...(isBin(target) ? ([{ label: 'Empty Recycle &Bin', disabled: !binFull, onSelect: () => void emptyBin() }] as MenuEntry[]) : []),
       ...(target.type === 'dir' ? [{ label: '&Explore', onSelect: () => open(target) } as MenuEntry] : []),
       'sep',
-      { label: 'Cu&t', disabled: true },
-      { label: '&Copy', disabled: true },
+      { label: 'Cu&t', shortcut: 'Ctrl+X', disabled: system, onSelect: () => setClipboard([join(DESKTOP, target.name)], 'cut') },
+      { label: '&Copy', shortcut: 'Ctrl+C', onSelect: () => setClipboard([join(DESKTOP, target.name)], 'copy') },
       'sep',
-      { label: 'Create &Shortcut', disabled: true },
-      { label: '&Delete', disabled: system, onSelect: () => void deleteNode(target) },
-      { label: 'Rena&me', disabled: !userItem, onSelect: () => setRenaming(target.name) },
+      {
+        label: 'Create &Shortcut',
+        onSelect: () => {
+          try {
+            fs.createShortcut(join(DESKTOP, target.name), DESKTOP)
+            setSelected(new Set())
+          } catch (error) {
+            void os.msgBox({ title: 'Create Shortcut', icon: 'error', text: (error as Error).message })
+          }
+        },
+      },
+      { label: '&Delete', shortcut: 'Del', disabled: system, onSelect: () => void deleteNode(target) },
+      { label: 'Rena&me', shortcut: 'F2', disabled: !userItem, onSelect: () => setRenaming(target.name) },
       'sep',
       {
         label: 'P&roperties',
@@ -265,6 +285,13 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
     if (event.key === 'Enter') open(node)
     else if (event.key === 'Delete') void deleteNode(node, event.shiftKey)
     else if (event.key === 'F2' && !(node as { readonly?: boolean }).readonly) setRenaming(node.name)
+    else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c') {
+      setClipboard([join(DESKTOP, node.name)], 'copy')
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'x' && !(node as { readonly?: boolean }).readonly) {
+      setClipboard([join(DESKTOP, node.name)], 'cut')
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'v') {
+      if (pasteInto(fs, DESKTOP)) setSelected(new Set())
+    }
   }
 
   const commitRename = (node: FsNode, value: string) => {

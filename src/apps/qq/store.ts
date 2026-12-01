@@ -47,7 +47,7 @@ export interface QQState {
   openUnread(): void
 }
 
-export const MY_QQ = { number: '1033574069', nick: 'Lewis', signature: '写代码，听歌，做点有意思的东西。' }
+export const MY_QQ = { number: '1033574069', nick: 'Lewis', signature: '写代码，听歌，做点有意思的东西。', activeDays: 1234 }
 
 const nowTime = () => new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
@@ -67,12 +67,33 @@ let effects: QQEffects = {
 }
 const timers: Partial<Record<QQBuddyId | '_', number[]>> = {}
 
+// Nickname / signature survive reloads (they are "my profile").
+const PROFILE_KEY = 'l98.qq.profile'
+function savedProfile(): { nick: string; signature: string } {
+  try {
+    return { nick: MY_QQ.nick, signature: MY_QQ.signature, ...(JSON.parse(localStorage.getItem(PROFILE_KEY) ?? '{}') as object) }
+  } catch {
+    return { nick: MY_QQ.nick, signature: MY_QQ.signature }
+  }
+}
+const profile = typeof localStorage === 'undefined' ? { nick: MY_QQ.nick, signature: MY_QQ.signature } : savedProfile()
+
+export function saveProfile(patch: { nick?: string; signature?: string }): void {
+  const next = { nick: qqStore.getState().nick, signature: qqStore.getState().signature, ...patch }
+  qqStore.setState(next)
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(next))
+  } catch {
+    /* ignore */
+  }
+}
+
 export const qqStore = createStore<QQState>((set, get) => ({
   loggedIn: false,
   status: 'offline',
-  nick: MY_QQ.nick,
+  nick: profile.nick,
   number: MY_QQ.number,
-  signature: MY_QQ.signature,
+  signature: profile.signature,
   threads: initialThreads(),
   memories: initialMemories(),
   typing: {},
@@ -130,7 +151,7 @@ export function login(status: QQStatus = 'online'): void {
   schedule('_', () => {
     if (!qqStore.getState().loggedIn) return
     qqStore.setState((s) => ({ typing: { ...s.typing, xingkong: true } }))
-    schedule('xingkong', () => deliver('xingkong', '星空女神', '在吗？好久不见啦 [微笑]'), 2200)
+    schedule('xingkong', () => deliver('xingkong', '星空女神', '在吗？好久不见啦 /微笑'), 2200)
   }, 9000)
 }
 

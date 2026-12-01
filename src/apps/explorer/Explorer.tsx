@@ -4,6 +4,8 @@ import { iconSrc } from '../../os/icons/icons'
 import { useFsVersion, useOs, type AppProps } from '../../os/kernel'
 import { iconFor } from '../../os/shell/file-icons'
 import { MenuBar, type MenuEntry } from '../../os/ui/Menu'
+import { clipboardStore, pasteInto, setClipboard } from '../../os/clipboard'
+import { useStore } from 'zustand'
 import './explorer.css'
 
 type View = 'large' | 'small' | 'list' | 'details'
@@ -49,6 +51,9 @@ export default function Explorer({ win }: AppProps) {
   const [view, setView] = useState<View>('large')
   const [selected, setSelected] = useState<string | null>(null)
   const [address, setAddress] = useState(initial)
+  const [renaming, setRenaming] = useState<string | null>(null)
+  const [folders, setFolders] = useState(false)
+  const clip = useStore(clipboardStore)
   const path = history[at]
 
   useEffect(() => {
@@ -200,17 +205,36 @@ export default function Explorer({ win }: AppProps) {
                     'sep',
                   ] as MenuEntry[])
                 : []),
+              {
+                label: 'Create S&hortcut',
+                disabled: !sel || Boolean(sel.recycledId),
+                onSelect: () =>
+                  sel &&
+                  tryDo(() => {
+                    if (!sel.recycledId) os.fs.createShortcut(join(path, sel.name), path)
+                  }),
+              },
               { label: '&Delete', disabled: !sel || (!sel.recycledId && (!sel.node || Boolean(sel.node.readonly))), onSelect: () => void deleteSelected(false) },
               { label: 'P&roperties', disabled: !sel, onSelect: () => sel && void os.msgBox({ title: `${sel.label} Properties`, icon: 'info', text: `${sel.label}\n\nType: ${sel.kind}\nLocation: ${path}\nSize: ${sel.size || '—'}` }) },
               'sep',
               { label: '&Close', onSelect: () => os.wm.close(win.id) },
             ],
           },
-          { label: '&Edit', items: [{ label: 'Cu&t', shortcut: 'Ctrl+X', disabled: true }, { label: '&Copy', shortcut: 'Ctrl+C', disabled: true }, { label: '&Paste', shortcut: 'Ctrl+V', disabled: true }, 'sep', { label: 'Select &All', shortcut: 'Ctrl+A', disabled: true }] },
+          {
+            label: '&Edit',
+            items: [
+              { label: 'Cu&t', shortcut: 'Ctrl+X', disabled: !sel || Boolean(sel.recycledId) || Boolean(sel.node?.readonly), onSelect: () => sel && setClipboard([join(path, sel.name)], 'cut') },
+              { label: '&Copy', shortcut: 'Ctrl+C', disabled: !sel || Boolean(sel.recycledId), onSelect: () => sel && setClipboard([join(path, sel.name)], 'copy') },
+              { label: '&Paste', shortcut: 'Ctrl+V', disabled: !clip.paths.length || inBin, onSelect: () => (pasteInto(os.fs, path), setSelected(null)) },
+              { label: 'Rena&me', shortcut: 'F2', disabled: !sel || Boolean(sel.recycledId) || Boolean(sel.node?.readonly), onSelect: () => sel && setRenaming(sel.name) },
+              'sep',
+              { label: 'Select &All', shortcut: 'Ctrl+A', disabled: true },
+            ],
+          },
           { label: '&View', items: [...viewItems, 'sep', { label: '&Refresh', shortcut: 'F5', onSelect: () => setSelected(null) }] },
           { label: '&Go', items: [{ label: '&Back', disabled: at === 0, onSelect: () => setAt(at - 1) }, { label: '&Forward', disabled: at >= history.length - 1, onSelect: () => setAt(at + 1) }, { label: '&Up One Level', onSelect: up }, 'sep', { label: '&My Computer', onSelect: () => navigate('My Computer') }, { label: 'My &Documents', onSelect: () => navigate('C:\\My Documents') }] },
           { label: 'F&avorites', items: [{ label: 'My Portfolio', icon: 'globe', onSelect: () => os.launch('iexplore', { props: { url: 'lewis://home', nonce: Date.now() } }) }] },
-          { label: '&Help', items: [{ label: '&About Lewis 2000', onSelect: () => os.launch('sysprops') }] },
+          { label: '&Help', items: [{ label: '&About Lewis 2000', onSelect: () => os.launch('about') }] },
         ]}
       />
       <div className="toolbar ex-toolbar">
@@ -227,6 +251,10 @@ export default function Explorer({ win }: AppProps) {
         <ToolButton icon="props" label="Properties" disabled={!sel} onClick={() => sel && void os.msgBox({ title: `${sel.label} Properties`, icon: 'info', text: `${sel.label}\n\nType: ${sel.kind}\nLocation: ${path}` })} />
         <div className="toolbar-sep" />
         <ToolButton icon="views" label="Views" onClick={() => setView((v) => (({ large: 'small', small: 'list', list: 'details', details: 'large' }) as const)[v])} />
+        <div className="toolbar-sep" />
+        <ToolButton icon="search" label="Search" onClick={() => os.launch('iexplore', { props: { url: 'lewis://search', nonce: Date.now() } })} />
+        <ToolButton icon="favorites" label="Folders" onClick={() => setFolders((f) => !f)} />
+        <ToolButton icon="history" label="History" disabled={at === 0} onClick={() => setAt(0)} />
       </div>
       <form
         className="toolbar ex-address"
@@ -243,6 +271,16 @@ export default function Explorer({ win }: AppProps) {
         </div>
       </form>
       <div className="ex-main sunken">
+        {folders && (
+          <aside className="ex-folders" aria-label="Folders">
+            {['My Computer', 'C:\\', 'C:\\My Documents', 'C:\\My Documents\\Projects', 'C:\\My Documents\\Writing', 'C:\\My Documents\\My Music', 'C:\\WINNT'].map((p) => (
+              <button key={p} type="button" className={path === p ? 'is-on' : ''} onClick={() => navigate(p)}>
+                <img src={iconSrc(p.includes('WINNT') ? 'settings' : p === 'My Computer' ? 'computer' : 'folder', 16)} width={16} height={16} alt="" />
+                {p === 'C:\\' ? 'Local Disk (C:)' : p.split('\\').pop()}
+              </button>
+            ))}
+          </aside>
+        )}
         <aside className="ex-webview">
           <img src={iconSrc(folderIcon, 32)} width={32} height={32} alt="" />
           <h2>{folderName}</h2>
@@ -276,8 +314,30 @@ export default function Explorer({ win }: AppProps) {
           className={`ex-items view-${view}`}
           role="listbox"
           tabIndex={0}
-          onPointerDown={(event) => event.target === event.currentTarget && setSelected(null)}
+          onPointerDown={(event) => {
+            // Keep keyboard focus in the list so Ctrl+C/V, F2 and Delete work after a click.
+            event.currentTarget.focus()
+            if (event.target === event.currentTarget) setSelected(null)
+          }}
           onKeyDown={(event) => {
+            if ((event.ctrlKey || event.metaKey) && sel && !sel.recycledId) {
+              const k = event.key.toLowerCase()
+              if (k === 'c' || k === 'x') {
+                event.preventDefault()
+                setClipboard([join(path, sel.name)], k === 'c' ? 'copy' : 'cut')
+                return
+              }
+              if (k === 'v') {
+                event.preventDefault()
+                pasteInto(os.fs, path)
+                return
+              }
+            }
+            if (event.key === 'F2' && sel && !sel.recycledId && !sel.node?.readonly) {
+              event.preventDefault()
+              setRenaming(sel.name)
+              return
+            }
             if (event.key === 'Delete') void deleteSelected(event.shiftKey)
             if (event.key === 'Enter' && sel) sel.open()
             if (event.key === 'Backspace') up()
@@ -303,7 +363,35 @@ export default function Explorer({ win }: AppProps) {
               <span className="ex-icon" style={{ '--icon': `url("${iconSrc(entry.icon, view === 'large' ? 32 : 16)}")` } as React.CSSProperties}>
                 <img src={iconSrc(entry.icon, view === 'large' ? 32 : 16)} alt="" draggable={false} />
               </span>
-              <span className="ex-label">{entry.label}</span>
+              {renaming === entry.name ? (
+                <input
+                  className="ex-rename"
+                  autoFocus
+                  defaultValue={entry.name}
+                  aria-label="重命名"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onFocus={(e) => {
+                    const dot = entry.name.lastIndexOf('.')
+                    e.currentTarget.setSelectionRange(0, dot > 0 ? dot : entry.name.length)
+                  }}
+                  onBlur={(e) => {
+                    const next = e.currentTarget.value.trim()
+                    setRenaming(null)
+                    if (next && next !== entry.name)
+                      tryDo(() => {
+                        os.fs.rename(join(path, entry.name), next)
+                        setSelected(next)
+                      })
+                  }}
+                  onKeyDown={(e) => {
+                    e.stopPropagation()
+                    if (e.key === 'Enter') e.currentTarget.blur()
+                    if (e.key === 'Escape') setRenaming(null)
+                  }}
+                />
+              ) : (
+                <span className="ex-label">{entry.label}</span>
+              )}
               {view === 'details' && (
                 <>
                   <span className="ex-col">{inBin ? entry.origin : entry.size}</span>
