@@ -83,6 +83,8 @@ export default function Window({
 
   const begin = (kind: Gesture['kind'], event: RPointerEvent<HTMLElement>) => {
     if (event.button !== 0 || maximized) return
+    // Never capture presses on caption buttons / controls: capturing retargets their click to the title bar.
+    if ((event.target as Element).closest(WINDOW_INTERACTIVE) || (event.target as Element).closest('.title-bar-icon')) return
     event.currentTarget.setPointerCapture(event.pointerId)
     const box = ref.current?.getBoundingClientRect()
     const rect = box ? { ...win.rect, w: Math.round(box.width), h: Math.round(box.height) } : win.rect

@@ -52,6 +52,8 @@ export function Menu({ items, x, y, flipX, onClose, level = 0, autoFocus = true 
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ x, y })
   const [open, setOpen] = useState<{ index: number; x: number; y: number; flipX: number } | null>(null)
+  // Exactly one highlighted ("hot") item per menu level — never hover and focus at the same time.
+  const [hot, setHot] = useState<number | null>(null)
   const timer = useRef<number>(0)
 
   useLayoutEffect(() => {
@@ -121,6 +123,7 @@ export function Menu({ items, x, y, flipX, onClose, level = 0, autoFocus = true 
       role="menu"
       style={{ left: pos.x, top: pos.y }}
       onKeyDown={onKeyDown}
+      onPointerLeave={() => !open && setHot(null)}
       onContextMenu={(event) => event.preventDefault()}
     >
       {items.map((entry, index) => {
@@ -131,17 +134,19 @@ export function Menu({ items, x, y, flipX, onClose, level = 0, autoFocus = true 
             <button
               type="button"
               role="menuitem"
-              className={`menu-item${open?.index === index ? ' is-open' : ''}`}
+              className={`menu-item${hot === index || open?.index === index ? ' is-hot' : ''}`}
               disabled={entry.disabled}
               data-index={index}
               data-key={key}
               aria-haspopup={entry.items ? 'menu' : undefined}
               style={entry.bold ? { fontWeight: 700 } : undefined}
+              onFocus={() => setHot(index)}
               onPointerEnter={(event) => {
                 window.clearTimeout(timer.current)
                 const target = event.currentTarget
-                if (entry.items) timer.current = window.setTimeout(() => openSub(index, target), 220)
-                else timer.current = window.setTimeout(() => setOpen(null), 220)
+                setHot(index)
+                if (open && open.index !== index) setOpen(null)
+                if (entry.items && !entry.disabled && open?.index !== index) timer.current = window.setTimeout(() => openSub(index, target), 80)
                 target.focus({ preventScroll: true })
               }}
               onClick={(event) => {

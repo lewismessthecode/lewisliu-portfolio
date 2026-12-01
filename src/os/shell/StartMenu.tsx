@@ -14,6 +14,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
   const os = useOs()
   const ref = useRef<HTMLDivElement>(null)
   const [sub, setSub] = useState<{ index: number; x: number; y: number; flipX: number } | null>(null)
+  const [hot, setHot] = useState<number | null>(null)
   const timer = useRef(0)
 
   const launch = (appId: string, options?: Parameters<typeof os.launch>[1]) => () => os.launch(appId, options)
@@ -131,12 +132,15 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
               key={item.label}
               type="button"
               role="menuitem"
-              className={`start-item${sub?.index === index ? ' is-open' : ''}`}
+              className={`start-item${hot === index || sub?.index === index ? ' is-hot' : ''}`}
+              onFocus={() => setHot(index)}
               onPointerEnter={(event) => {
                 const el = event.currentTarget
                 el.focus({ preventScroll: true })
+                setHot(index)
                 window.clearTimeout(timer.current)
-                timer.current = window.setTimeout(() => (item.items ? openSub(index, el) : setSub(null)), item.items ? 120 : 250)
+                if (sub && sub.index !== index) setSub(null)
+                if (item.items && sub?.index !== index) timer.current = window.setTimeout(() => openSub(index, el), 80)
               }}
               onKeyDown={(event) => {
                 const all = [...(ref.current?.querySelectorAll<HTMLButtonElement>('.start-item') ?? [])]

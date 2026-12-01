@@ -174,7 +174,7 @@ html[data-boot] body { background: #000; }
 .start-item img { justify-self: center; }
 .start-item .start-label { padding-left: 4px; }
 .start-item .mi-sub { width: 4px; height: 7px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); justify-self: center; }
-.start-item:is(:hover, :focus, .is-open) { background: var(--select); color: var(--select-text); }
+.start-item.is-hot { background: var(--select); color: var(--select-text); }
 
 /* ─── BIOS / splash / power ─── */
 .bios {

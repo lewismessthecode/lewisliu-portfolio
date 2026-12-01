@@ -237,9 +237,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
 .menu-item > .mi-label { grid-column: 2; padding-right: 16px; }
 .menu-item > .mi-key { grid-column: 3; padding-right: 4px; }
 .menu-item > .mi-sub { grid-column: 4; width: 4px; height: 7px; justify-self: center; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.menu-item:is(:hover, :focus, .is-open):not(:disabled) { background: var(--select); color: var(--select-text); }
+.menu-item.is-hot:not(:disabled) { background: var(--select); color: var(--select-text); }
 .menu-item:disabled { color: var(--gray-text); text-shadow: 1px 1px var(--hilight); }
-.menu-item:disabled:hover { background: none; }
+.menu-item.is-hot:disabled { background: none; }
 .menu-item .mi-check { width: 7px; height: 7px; background: currentColor; -webkit-mask: var(--g-check-m) center / 7px 7px no-repeat; mask: var(--g-check-m) center / 7px 7px no-repeat; }
 .menu-item .mi-bullet { width: 6px; height: 6px; background: currentColor; clip-path: circle(50%); }
 .menu-sep { height: 2px; margin: 3px 1px; box-shadow: inset 0 1px var(--shadow), inset 0 -1px var(--hilight); }
