@@ -187,58 +187,9 @@ html[data-boot] body { background: #000; }
 .start-item.is-hot { background: var(--select); color: var(--select-text); }
 
 /* ─── BIOS / splash / power ─── */
-.bios {
-  position: absolute;
-  inset: 0;
-  z-index: 900000;
-  background: #000;
-  color: #aaa;
-  font: 16px/1 var(--font-pixel);
-  padding: 24px 28px;
-  cursor: none;
-}
-.bios p { margin: 0 0 2px; white-space: pre; }
-.bios-head { display: flex; gap: 14px; align-items: center; color: #fff; margin-bottom: 6px; }
-.bios-foot { position: absolute; left: 28px; bottom: 24px; color: #aaa; }
-.bios-foot b { color: #fff; }
-.standby {
-  position: absolute;
-  inset: 0;
-  z-index: 900003;
-  background: radial-gradient(ellipse at 50% 45%, #1b1b1b, #000 70%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  color: #8a8a8a;
-  font: 13px/1.4 Tahoma, Verdana, sans-serif;
-}
-.power-button {
-  width: 92px;
-  height: 92px;
-  border-radius: 50%;
-  border: 2px solid #3a3a3a;
-  background: radial-gradient(circle at 40% 35%, #4a4a4a, #161616 70%);
-  box-shadow: inset 0 2px 3px #6a6a6a, inset 0 -4px 8px #000, 0 6px 18px #000;
-  color: #7fd27f;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.power-button:hover { color: #a8ffa8; }
-.power-button:active { box-shadow: inset 0 4px 10px #000; }
-.power-button:focus-visible { outline: 1px dotted #888; outline-offset: 6px; }
-.standby-led { width: 6px; height: 6px; border-radius: 50%; background: #ff9a1a; box-shadow: 0 0 8px #ff9a1a; animation: led-breathe 2.4s ease-in-out infinite; }
-@keyframes led-breathe { 50% { opacity: 0.25; } }
-.standby small { color: #444; font-size: 11px; letter-spacing: 2px; }
-.loader { position: absolute; inset: 0; z-index: 900001; background: #000; color: #c0c0c0; font: 16px/1.3 var(--font-pixel); cursor: none; }
-.loader-bar { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.loader-track { width: min(640px, 90vw); height: 14px; border: 1px solid #c0c0c0; padding: 2px; }
-.loader-track i { display: block; height: 100%; background: #c0c0c0; }
-.loader-hint { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; margin: 0; color: #808080; }
 .splash2k { position: absolute; inset: 0; z-index: 900001; background: #000; display: grid; place-items: center; cursor: progress; }
 .splash2k-panel { width: min(640px, 100vw); height: min(480px, 100vh); display: flex; flex-direction: column; background: #fff; }
+.splash2k-logo { width: 96px; height: 96px; object-fit: contain; }
 .splash2k-top { flex: 1; display: flex; align-items: center; justify-content: center; gap: 18px; background: linear-gradient(#ffffff, #f2f2f2); }
 .splash2k-word { display: flex; flex-direction: column; font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif; color: #000; }
 .splash2k-brand { font: 44px/1 'Franklin Gothic Medium', Arial, sans-serif; letter-spacing: -1px; }

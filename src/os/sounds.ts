@@ -200,11 +200,11 @@ function theme(kind: 'startup' | 'shutdown' | 'logoff', volume: number): boolean
   const t = c.currentTime + 0.05
   if (kind === 'startup') {
     // Pad: Cmaj9 → Fmaj7(add9)/C → Cmaj9 colour; bells rise through a C lydian arpeggio.
-    pad(c, out, [n(-12), n(-5), n(4), n(11), n(14)], t, 3.2, 0.12)
-    pad(c, out, [n(-12), n(5), n(9), n(16), n(19)], t + 2.4, 3.2, 0.1)
-    ;[7, 12, 16, 18, 23, 26, 28].forEach((s, i) => bell(c, out, n(s), t + 0.35 + i * 0.19, 2.4, 0.09))
-    bell(c, out, n(31), t + 2.1, 3.2, 0.07)
-    bell(c, out, n(36), t + 2.45, 3.4, 0.05)
+    // ~2.5s: pad swell, quick rising bell arpeggio, a held top note that rings into the desktop.
+    pad(c, out, [n(-12), n(-5), n(4), n(11), n(14)], t, 2.6, 0.12)
+    ;[7, 12, 16, 19, 23, 26].forEach((s, i) => bell(c, out, n(s), t + 0.15 + i * 0.13, 1.6, 0.09))
+    bell(c, out, n(28), t + 1.0, 1.8, 0.08)
+    bell(c, out, n(31), t + 1.05, 1.9, 0.06)
     return true
   }
   if (kind === 'shutdown') {
@@ -223,4 +223,39 @@ export function playCue(cue: Cue, volume = 0.6): void {
   } catch {
     /* audio unavailable */
   }
+}
+
+// ─── Boot sound ─────────────────────────────────────────────────────────────
+// Plays /boot/startup.mp3 when the site owner has dropped one in public/boot/, otherwise the
+// synthesized theme. Browsers block audio before the first user gesture: the result says so.
+
+let bootFile: Promise<string | null> | null = null
+function bootFileUrl(): Promise<string | null> {
+  bootFile ??= fetch('/boot/startup.mp3', { method: 'HEAD' })
+    .then((r) => (r.ok && (r.headers.get('content-type') ?? '').startsWith('audio') ? '/boot/startup.mp3' : null))
+    .catch(() => null)
+  return bootFile
+}
+
+/** Try to play the startup sound now. Resolves 'played' or 'blocked' (no user gesture yet). */
+export async function playStartup(volume: number): Promise<'played' | 'blocked'> {
+  const file = await bootFileUrl()
+  if (file) {
+    try {
+      const el = new Audio(file)
+      el.volume = Math.max(0, Math.min(1, volume))
+      await el.play()
+      return 'played'
+    } catch {
+      return 'blocked'
+    }
+  }
+  const a = audio(volume)
+  if (!a) return 'blocked'
+  if (a.ctx.state !== 'running') {
+    await Promise.race([a.ctx.resume(), new Promise((r) => setTimeout(r, 120))])
+    if ((a.ctx.state as AudioContextState) !== 'running') return 'blocked'
+  }
+  theme('startup', volume)
+  return 'played'
 }

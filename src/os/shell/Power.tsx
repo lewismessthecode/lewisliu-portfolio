@@ -1,134 +1,65 @@
 import { useEffect, useRef, useState } from 'react'
 import { iconSrc } from '../icons/icons'
 import { useOs } from '../kernel'
+import { playStartup } from '../sounds'
 
-export type PowerPhase = 'standby' | 'bios' | 'loader' | 'splash' | 'on' | 'confirm' | 'saving' | 'off'
+export type PowerPhase = 'splash' | 'on' | 'confirm' | 'saving' | 'off'
 export type ShutdownChoice = 'logoff' | 'shutdown' | 'restart' | 'dos'
 
-/** First visit: a dark screen with a power button (the click also unlocks browser audio). */
-export function PowerButton({ onPower }: { readonly onPower: () => void }) {
-  const ref = useRef<HTMLButtonElement>(null)
-  useEffect(() => ref.current?.focus(), [])
-  return (
-    <div className="standby" role="dialog" aria-label="Power on">
-      <button ref={ref} type="button" className="power-button" onClick={onPower} aria-label="Power on">
-        <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
-          <path d="M24 6v18" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-          <path d="M14 13a14 14 0 1 0 20 0" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        </svg>
-      </button>
-      <span className="standby-led" />
-      <p>Press the power button to start Lewis 2000</p>
-      <small>LL-1997 · Shenzhen</small>
-    </div>
-  )
-}
+const BOOT_MS = 2600
 
-/** Power-on self test, Lewis BIOS edition (dated 1997). */
-export function Bios({ onDone }: { readonly onDone: () => void }) {
-  const os = useOs()
-  const [mem, setMem] = useState(0)
-  const [step, setStep] = useState(0)
-  const drives = os.data.projects.slice(0, 2).map((p) => p.title.toUpperCase().replace(/[^A-Z0-9]+/g, ''))
-
-  useEffect(() => {
-    let kb = 0
-    let id2 = 0
-    const id = window.setInterval(() => {
-      kb = Math.min(131072, kb + 4096)
-      setMem(kb)
-      if (kb >= 131072) {
-        window.clearInterval(id)
-        let s = 0
-        id2 = window.setInterval(() => {
-          s++
-          setStep(s)
-          if (s >= 6) {
-            window.clearInterval(id2)
-            window.setTimeout(onDone, 450)
-          }
-        }, 150)
-      }
-    }, 25)
-    const skip = () => onDone()
-    window.addEventListener('keydown', skip)
-    return () => {
-      window.clearInterval(id)
-      window.clearInterval(id2)
-      window.removeEventListener('keydown', skip)
-    }
-  }, [onDone])
-
-  return (
-    <div className="bios" onClick={onDone} role="status" aria-label="Power-on self test">
-      <div className="bios-head">
-        <img src={iconSrc('logo', 32)} width={32} height={32} alt="" />
-        <div>
-          LewisBIOS v6.00LL, Energy Saving Edition
-          <br />
-          Copyright (C) 1984-97, Lewis Liu Technologies, Inc.
-        </div>
-      </div>
-      <p>&nbsp;</p>
-      <p>LL-1997 Mainboard Rev 2.0 &mdash; Shenzhen, PRC</p>
-      <p>&nbsp;</p>
-      <p>Main Processor : Pentium III 800MHz (133x6.0)</p>
-      <p>Memory Testing : {mem}K {mem >= 131072 ? 'OK' : ''}</p>
-      <p>&nbsp;</p>
-      {step > 0 && <p>Lewis Plug and Play Extension v1.0A</p>}
-      {step > 1 && <p>&nbsp;&nbsp;Detecting IDE Primary Master ... {drives[0] ?? 'LEWISDISK'} 20.4GB</p>}
-      {step > 2 && <p>&nbsp;&nbsp;Detecting IDE Primary Slave&nbsp; ... {drives[1] ?? 'None'}</p>}
-      {step > 3 && <p>&nbsp;&nbsp;Detecting IDE Secondary Master ... LEWIS 52X CD-ROM</p>}
-      {step > 4 && <p>&nbsp;&nbsp;Detecting IDE Secondary Slave&nbsp; ... None</p>}
-      <div className="bios-foot">
-        Press <b>DEL</b> to enter SETUP, any key to skip
-        <br />
-        08/15/97-i815E-LL2000-1997LEWIS-00
-      </div>
-    </div>
-  )
-}
-
-/** NT-loader style text screen with a white progress bar. */
-export function Loader({ onDone }: { readonly onDone: () => void }) {
-  const [progress, setProgress] = useState(0)
-  useEffect(() => {
-    const id = window.setInterval(() => setProgress((p) => Math.min(100, p + 4)), 45)
-    const done = window.setTimeout(onDone, 1400)
-    return () => {
-      window.clearInterval(id)
-      window.clearTimeout(done)
-    }
-  }, [onDone])
-  return (
-    <div className="loader" onClick={onDone} role="status" aria-label="Starting Lewis 2000">
-      <div className="loader-bar">
-        <span>Starting Lewis 2000...</span>
-        <div className="loader-track">
-          <i style={{ width: `${progress}%` }} />
-        </div>
-      </div>
-      <p className="loader-hint">For troubleshooting and advanced startup options for Lewis 2000, press F8.</p>
-    </div>
-  )
-}
-
-/** Win2000-style splash: light panel with logotype, colour band, progress bar. */
+/**
+ * Classic Win2000-style boot screen: logo panel, colour band, "Starting up…" progress bar and the
+ * startup sound, then straight to the desktop. If the browser blocks audio (no gesture yet), a click
+ * or key press during the boot plays it and holds the screen until the music has finished.
+ * Drop public/boot/logo.png or public/boot/startup.mp3 in to use your own logo or sound.
+ */
 export function Splash({ onDone }: { readonly onDone: () => void }) {
+  const os = useOs()
   const [progress, setProgress] = useState(0)
+  const [logoOk, setLogoOk] = useState(true)
+  const blocked = useRef(false)
+  const timer = useRef(0)
+
   useEffect(() => {
-    const id = window.setInterval(() => setProgress((p) => Math.min(100, p + 2.5)), 50)
-    const done = window.setTimeout(onDone, 2400)
-    return () => {
-      window.clearInterval(id)
-      window.clearTimeout(done)
+    const start = performance.now()
+    let raf = 0
+    const tick = (now: number) => {
+      setProgress(Math.min(100, ((now - start) / BOOT_MS) * 100))
+      if (now - start < BOOT_MS) raf = requestAnimationFrame(tick)
     }
-  }, [onDone])
+    raf = requestAnimationFrame(tick)
+    timer.current = window.setTimeout(onDone, BOOT_MS)
+    const s = os.settings.getState()
+    if (s.sound) void playStartup(s.volume).then((r) => (blocked.current = r === 'blocked'))
+    const unlock = () => {
+      if (!blocked.current) return
+      blocked.current = false
+      const st = os.settings.getState()
+      void playStartup(st.volume)
+      // Let the music finish before the desktop appears.
+      window.clearTimeout(timer.current)
+      timer.current = window.setTimeout(onDone, BOOT_MS)
+    }
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlock)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(timer.current)
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
+    }
+  }, [onDone, os])
+
   return (
-    <div className="splash2k" onClick={onDone} role="status" aria-label="Lewis 2000 is starting up">
+    <div className="splash2k" role="status" aria-label="Lewis 2000 is starting up">
       <div className="splash2k-panel">
         <div className="splash2k-top">
-          <img src={iconSrc('logo', 32)} width={72} height={72} alt="" />
+          {logoOk ? (
+            <img className="splash2k-logo" src="/boot/logo.png" alt="" onError={() => setLogoOk(false)} />
+          ) : (
+            <img src={iconSrc('logo', 32)} width={72} height={72} alt="" />
+          )}
           <div className="splash2k-word">
             <span className="splash2k-brand">
               Lewis<b>2000</b>
