@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Painter } from '../../os/icons/painter'
-import { gridToDataUri } from '../../os/icons/pixel'
 import { useOs, type AppProps } from '../../os/kernel'
 import { MenuBar } from '../../os/ui/Menu'
 import { loadBest, saveBest } from './scores'
@@ -51,7 +50,7 @@ function face(kind: Face): string {
       p.rect(21, 20, 2, 2, 'k')
     }
   }
-  return gridToDataUri(p.rows())
+  return p.toDataUri()
 }
 
 /** Seven-segment LED digits, red on black, as on the original counters. */

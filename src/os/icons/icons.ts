@@ -1,5 +1,4 @@
 import { Painter } from './painter'
-import { gridToDataUri } from './pixel'
 
 /** Original Win9x-style icons, drawn procedurally so the 16px and 32px variants share one description. */
 type Draw = (p: Painter) => void
@@ -375,7 +374,147 @@ const icons = {
   },
 } satisfies Record<string, Draw>
 
-export type IconName = keyof typeof icons
+
+// ─── Windows 2000-style (256-colour, softly shaded) redraws ───
+const F = { line: '#8a6a14', hi: '#fffbe0', top: '#fff1a8', bottom: '#e2ad3c', sh: '#c08a22', tab: '#f6cf62' }
+
+const folder2k: Draw = (p) => {
+  p.rect(2, 6, 12, 5, { fill: F.tab, outline: F.line, hi: F.hi })
+  p.rect(2, 9, 28, 20, { fill: p.vgrad(9, 29, F.top, F.bottom), outline: F.line, hi: F.hi, sh: F.sh })
+}
+
+const page2k = (p: Painter, x = 7, y = 2, w = 19, h = 28) => {
+  const ear = 6
+  p.poly([[x, y], [x + w - ear, y], [x + w, y + ear], [x + w, y + h], [x, y + h]], { fill: p.dgrad('#ffffff', '#dde3ea'), outline: '#5b6470' })
+  p.poly([[x + w - ear, y], [x + w - ear, y + ear], [x + w, y + ear]], { fill: '#c9d1da', outline: '#5b6470' })
+}
+
+const beige = (p: Painter) => ({ fill: p.vgrad(0, 32, '#f6f3e8', '#c9c2a8'), outline: '#55503f', hi: '#ffffff', sh: '#a29a7e' })
+
+const win2k = {
+  folder: folder2k,
+  folderOpen(p) {
+    p.rect(2, 6, 12, 5, { fill: F.tab, outline: F.line })
+    p.rect(2, 9, 26, 20, { fill: '#c08a22', outline: F.line })
+    p.poly([[7, 14], [31, 14], [27, 29], [2, 29]], { fill: p.vgrad(14, 29, F.top, F.bottom), outline: F.line, hi: F.hi })
+  },
+  documents(p) {
+    folder2k(p)
+    page2k(p, 12, 3, 15, 20)
+    for (let y = 10; y <= 19; y += 3) p.rect(14, y, 9, 1, '#7d93b2')
+  },
+  document(p) {
+    page2k(p)
+    for (let y = 10; y <= 26; y += p.size >= 32 ? 3 : 4) p.rect(10, y, 13, 1, '#8ea2be')
+  },
+  notepad(p) {
+    p.rect(6, 4, 20, 26, { fill: p.dgrad('#ffffff', '#e2e8f0'), outline: '#4b5563' })
+    p.rect(6, 2, 20, 5, { fill: p.vgrad(2, 7, '#7fb2ea', '#2a62b8'), outline: '#1f3f73' })
+    if (p.size >= 32) for (let x = 8; x < 25; x += 3) p.rect(x, 0, 1, 4, '#9aa3ad')
+    for (let y = 11; y <= 26; y += p.size >= 32 ? 3 : 4) p.rect(9, y, 14, 1, '#6f86a8')
+  },
+  computer(p) {
+    p.rect(3, 2, 25, 20, beige(p))
+    p.rect(6, 5, 19, 13, { fill: p.vgrad(5, 18, '#1b4f96', '#86b8ea'), outline: '#262626' })
+    if (p.size >= 32) {
+      p.rect(8, 7, 7, 1, '#d8ecff')
+      p.rect(8, 9, 4, 1, '#d8ecff')
+    }
+    p.dot(24, 19.5, '#2fd02f')
+    p.rect(11, 22, 9, 3, { fill: '#a29a7e', outline: '#55503f' })
+    p.rect(1, 24, 30, 6, beige(p))
+    if (p.size >= 32) for (let x = 5; x < 27; x += 3) p.rect(x, 26, 2, 1, '#8c846a')
+  },
+  recycle(p) {
+    p.poly([[5, 7], [27, 7], [24, 30], [8, 30]], { fill: p.hgrad(5, 27, '#f2f2f2', '#8e8e8e'), outline: '#454545', hi: '#ffffff' })
+    p.ellipse(16, 7, 11, 3, { fill: '#6d6d6d', outline: '#3a3a3a' })
+    p.line(11, 10, 12, 28, '#a9a9a9')
+    p.line(16, 10, 16, 28, '#a9a9a9')
+    p.line(21, 10, 20, 28, '#a9a9a9')
+    // generic recycling arrows
+    p.poly([[13, 15], [16, 12], [19, 15]], { fill: '#2c9a2c' })
+    p.poly([[11, 22], [13, 18], [15, 22]], { fill: '#2c9a2c' })
+    p.poly([[17, 22], [19, 18], [21, 22]], { fill: '#2c9a2c' })
+  },
+  recycleFull(p) {
+    win2k.recycle(p)
+    p.poly([[7, 7], [12, 1], [17, 5], [21, 0], [26, 6]], { fill: '#ffffff', outline: '#7a7a7a' })
+    p.poly([[10, 6], [14, 3], [18, 7]], { fill: '#fff6c8', outline: '#9a8a50' })
+  },
+  globe(p) {
+    p.circle(16, 16, 14, { fill: p.radial(11, 10, 20, '#d7ecff', '#1b56b8'), outline: '#123b7a' })
+    p.poly([[8, 7], [15, 6], [17, 10], [14, 14], [15, 20], [12, 24], [9, 18], [6, 13]], { fill: p.vgrad(6, 24, '#8fe07a', '#2b8a2b') })
+    p.poly([[19, 12], [26, 10], [28, 17], [23, 25], [19, 21], [21, 16]], { fill: p.vgrad(10, 25, '#8fe07a', '#2b8a2b') })
+    p.dot(10, 5, '#ffffff')
+  },
+  dos(p) {
+    p.rect(1, 4, 30, 25, { fill: '#d4d0c8', outline: '#404040', hi: '#ffffff', sh: '#808080' })
+    p.rect(3, 6, 26, 3, p.hgrad(3, 29, '#0a246a', '#a6caf0'))
+    p.rect(3, 10, 26, 17, '#000000')
+    if (p.size >= 32) p.stamp(5, 14, tinyText('C:\\>_').map((r) => r.replace(/w/g, 's')))
+    else {
+      p.rect(4, 14, 8, 2, '#c0c0c0')
+      p.rect(14, 20, 6, 2, '#c0c0c0')
+    }
+  },
+  controlPanel(p) {
+    folder2k(p)
+    p.rect(11, 12, 17, 13, { fill: '#ffffff', outline: '#404040' })
+    p.rect(12, 13, 15, 3, p.hgrad(12, 27, '#0a246a', '#a6caf0'))
+    p.rect(14, 20, 10, 1, '#404040')
+    p.rect(17, 18, 2, 5, { fill: '#d4d0c8', outline: '#404040' })
+  },
+  cards(p) {
+    const card = (x: number, y: number, suit: 'heart' | 'spade') => {
+      p.rect(x, y, 15, 21, { fill: p.dgrad('#ffffff', '#e6e6e6'), outline: '#3a3a3a' })
+      const color = suit === 'heart' ? '#d01818' : '#111111'
+      if (suit === 'heart') {
+        p.circle(x + 5.5, y + 9, 2.6, color)
+        p.circle(x + 9.5, y + 9, 2.6, color)
+        p.poly([[x + 3, y + 10], [x + 12, y + 10], [x + 7.5, y + 15.5]], color)
+      } else {
+        p.poly([[x + 7.5, y + 5], [x + 12, y + 11], [x + 3, y + 11]], color)
+        p.circle(x + 5.5, y + 11, 2.4, color)
+        p.circle(x + 9.5, y + 11, 2.4, color)
+        p.rect(x + 7, y + 12, 1.5, 4, color)
+      }
+    }
+    card(3, 3, 'spade')
+    card(14, 8, 'heart')
+  },
+  pinball(p) {
+    p.rect(3, 2, 26, 28, { fill: p.vgrad(2, 30, '#1a3f8f', '#0b1f4a'), outline: '#0a1430' })
+    p.circle(20, 10, 4, { fill: p.radial(19, 9, 5, '#ff8080', '#b00000'), outline: '#600000' })
+    p.circle(10, 13, 3, { fill: p.radial(9, 12, 4, '#ffe680', '#c08a00'), outline: '#604000' })
+    p.poly([[5, 25], [14, 27.5], [14, 29], [5, 28]], { fill: '#f2f2f2', outline: '#a00000' })
+    p.poly([[27, 25], [18, 27.5], [18, 29], [27, 28]], { fill: '#f2f2f2', outline: '#a00000' })
+    p.circle(15, 19, 3.4, { fill: p.radial(14, 18, 4.5, '#ffffff', '#6f7486'), outline: '#3a3d48' })
+  },
+  programs(p) {
+    folder2k(p)
+    p.rect(8, 13, 16, 12, { fill: '#ffffff', outline: '#404040' })
+    p.rect(9, 14, 14, 3, p.hgrad(9, 23, '#0a246a', '#a6caf0'))
+  },
+  settings(p) {
+    folder2k(p)
+    p.circle(19, 19, 7, { fill: p.radial(17, 17, 9, '#ffffff', '#8c8c8c'), outline: '#3a3a3a' })
+    p.circle(19, 19, 2.5, { fill: '#f2c94c', outline: '#3a3a3a' })
+  },
+  'tb-back'(p) {
+    p.poly([[2, 16], [14, 4], [14, 11], [29, 11], [29, 21], [14, 21], [14, 28]], { fill: p.vgrad(4, 28, '#a7ea8e', '#2f9a2f'), outline: '#1d5e1d', hi: '#e2ffd8' })
+  },
+  'tb-forward'(p) {
+    p.poly([[30, 16], [18, 4], [18, 11], [3, 11], [3, 21], [18, 21], [18, 28]], { fill: p.vgrad(4, 28, '#a7ea8e', '#2f9a2f'), outline: '#1d5e1d', hi: '#e2ffd8' })
+  },
+  'tb-up'(p) {
+    folder2k(p)
+    p.poly([[17, 2], [27, 12], [21, 12], [21, 24], [13, 24], [13, 12], [7, 12]], { fill: '#2f2f2f' })
+  },
+} satisfies Record<string, Draw>
+
+const allIcons: Record<string, Draw> = { ...icons, ...win2k }
+
+export type IconName = keyof typeof icons | keyof typeof win2k
 
 const IMAGE_ICONS: Record<string, { 16: string; 32: string }> = {
   qq: { 16: '/qq/img/qq.png', 32: '/qq/img/qq.png' },
@@ -389,13 +528,13 @@ export function iconSrc(name: IconName | string, size: 16 | 32 = 32): string {
   const key = `${name}@${size}`
   let uri = cache.get(key)
   if (!uri) {
-    const draw = (icons as Record<string, Draw>)[name] ?? icons.document
+    const draw = allIcons[name] ?? allIcons.document
     const painter = new Painter(size)
     draw(painter)
-    uri = gridToDataUri(painter.rows())
+    uri = painter.toDataUri()
     cache.set(key, uri)
   }
   return uri
 }
 
-export const iconNames = Object.keys(icons) as IconName[]
+export const iconNames = Object.keys(allIcons) as IconName[]

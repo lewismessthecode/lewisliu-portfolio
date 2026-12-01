@@ -5,7 +5,7 @@ import IExplore from './iexplore/IExplore'
 export const APPS: readonly AppManifest[] = [
   { id: 'explorer', title: 'Exploring', icon: 'folderOpen', defaultSize: { w: 560, h: 400 }, minSize: { w: 260, h: 180 }, load: () => import('./explorer/Explorer') },
   { id: 'notepad', title: 'Untitled - Notepad', icon: 'notepad', defaultSize: { w: 500, h: 360 }, minSize: { w: 200, h: 120 }, load: () => import('./notepad/Notepad') },
-  { id: 'dos', title: 'MS-DOS Prompt', icon: 'dos', defaultSize: { w: 600, h: 380 }, minSize: { w: 300, h: 160 }, load: () => import('./dos/Dos') },
+  { id: 'dos', title: 'Command Prompt', icon: 'dos', defaultSize: { w: 600, h: 380 }, minSize: { w: 300, h: 160 }, load: () => import('./dos/Dos') },
   { id: 'iexplore', title: 'Internet Explorer', icon: 'globe', singleton: true, component: IExplore, defaultSize: { w: 820, h: 600 }, minSize: { w: 320, h: 240 }, load: async () => ({ default: IExplore }) },
   { id: 'wordpad', title: 'Resume.doc - WordPad', icon: 'resume', singleton: true, defaultSize: { w: 700, h: 560 }, minSize: { w: 320, h: 240 }, load: () => import('./wordpad/WordPad') },
   { id: 'control', title: 'Control Panel', icon: 'controlPanel', singleton: true, defaultSize: { w: 460, h: 320 }, load: () => import('./control/ControlPanel') },
@@ -21,7 +21,7 @@ export const APPS: readonly AppManifest[] = [
   { id: 'qqpanel', title: 'QQ2008', icon: 'qq', singleton: true, chrome: 'custom', keepSizeOnMobile: true, placement: 'right', defaultSize: { w: 232, h: 560 }, minSize: { w: 200, h: 360 }, load: () => import('./qq/QQPanel') },
   { id: 'qqchat', title: '与 聊天中', icon: 'qq', chrome: 'custom', placement: 'center', defaultSize: { w: 540, h: 480 }, minSize: { w: 420, h: 380 }, load: () => import('./qq/QQChat') },
   { id: 'run', title: 'Run', icon: 'run', singleton: true, chrome: 'dialog', help: true, resizable: false, autoSize: true, keepSizeOnMobile: true, defaultSize: { w: 347, h: 178 }, load: () => import('./system/Run') },
-  { id: 'msgbox', title: 'Lewis98', icon: 'info', chrome: 'dialog', resizable: false, autoSize: true, keepSizeOnMobile: true, placement: 'center', defaultSize: { w: 320, h: 130 }, load: () => import('./system/MsgBox') },
+  { id: 'msgbox', title: 'Lewis 2000', icon: 'info', chrome: 'dialog', resizable: false, autoSize: true, keepSizeOnMobile: true, placement: 'center', defaultSize: { w: 320, h: 130 }, load: () => import('./system/MsgBox') },
 ]
 
 export const APP_MAP: Readonly<Record<string, AppManifest>> = Object.fromEntries(APPS.map((app) => [app.id, app]))

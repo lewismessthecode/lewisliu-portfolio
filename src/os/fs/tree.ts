@@ -26,7 +26,8 @@ const safe = (title: string) => title.replace(/[\\/:*?"<>|]/g, '-').trim()
 export const README = `README.TXT
 ==========
 
-Welcome to Lewis98 Second Edition!
+Welcome to Lewis 2000 Professional!
+Built on 1997 Technology.
 
 This computer belongs to ${profile.name}.
 ${profile.role}
@@ -39,7 +40,7 @@ WHAT'S ON THIS MACHINE
   * Resume.doc .......... bilingual résumé (EN / 中文)
   * QQ 2008 ............. log in and chat with a few old friends
   * TTPlayer 千千静听 .... music for coding
-  * MS-DOS Prompt ....... type HELP
+  * Command Prompt ...... type HELP
   * Games ............... Minesweeper, Snake, Blocks and Ship It! Pinball
 
 TIPS
@@ -58,21 +59,12 @@ CONTACT
   X:      https://x.com/${profile.twitter}
 `
 
-const AUTOEXEC = `@ECHO OFF
-PROMPT $p$g
-PATH C:\\WINDOWS;C:\\WINDOWS\\COMMAND
-SET TEMP=C:\\WINDOWS\\TEMP
-SET BLASTER=A220 I5 D1 T4
-LH C:\\WINDOWS\\COMMAND\\MSCDEX.EXE /D:LEWISCD
-ECHO Good morning, Lewis.
-`
-
-const CONFIG = `DEVICE=C:\\WINDOWS\\HIMEM.SYS
-DEVICEHIGH=C:\\WINDOWS\\EMM386.EXE NOEMS
-DOS=HIGH,UMB
-FILES=40
-BUFFERS=30
-LASTDRIVE=Z
+const BOOT_INI = `[boot loader]
+timeout=30
+default=multi(0)disk(0)rdisk(0)partition(1)\\WINNT
+[operating systems]
+multi(0)disk(0)rdisk(0)partition(1)\\WINNT="Lewis 2000 Professional" /fastdetect
+multi(0)disk(0)rdisk(0)partition(1)\\WINNT="Lewis 2000 Professional (born 1997)" /fastdetect /sos
 `
 
 const WIN_INI = `[windows]
@@ -115,7 +107,7 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
     qq: exe('QQ.exe', 'qq', 'qq'),
     tt: exe('TTPlayer.exe', 'ttplayer', 'cd'),
     notepad: exe('NOTEPAD.EXE', 'notepad', 'notepad'),
-    command: exe('COMMAND.COM', 'dos', 'dos'),
+    command: exe('CMD.EXE', 'dos', 'dos'),
     explorer: exe('EXPLORER.EXE', 'explorer', 'folderOpen'),
     winmine: exe('WINMINE.EXE', 'minesweeper', 'mine'),
     snake: exe('SNAKE.EXE', 'snake', 'snake'),
@@ -126,15 +118,15 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
   }
 
   const desktop = dir('Desktop', [
-    exe('My Computer.lnk', 'explorer', 'computer', { path: 'My Computer', system: true }),
     exe('My Documents.lnk', 'explorer', 'documents', { path: 'C:\\My Documents', system: true }),
-    exe('Internet Explorer.lnk', 'iexplore', 'globe', { system: true }),
+    exe('My Computer.lnk', 'explorer', 'computer', { path: 'My Computer', system: true }),
     exe('Recycle Bin.lnk', 'explorer', 'recycle', { path: 'Recycle Bin', system: true }),
+    exe('Internet Explorer.lnk', 'iexplore', 'globe', { system: true }),
     exe('Portfolio.lnk', 'iexplore', 'briefcase', { url: 'lewis://home' }),
     exe('Resume.lnk', 'wordpad', 'resume'),
     exe('QQ2008.lnk', 'qq', 'qq'),
     exe('TTPlayer.lnk', 'ttplayer', 'cd'),
-    exe('MS-DOS Prompt.lnk', 'dos', 'dos'),
+    exe('Command Prompt.lnk', 'dos', 'dos'),
     exe('Ship It! Pinball.lnk', 'pinball', 'pinball'),
     file('README.TXT', { content: README, icon: 'notepad' }),
   ], { readonly: false })
@@ -153,15 +145,15 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
       dir('TTPlayer', [programs.tt]),
       dir('Accessories', [programs.wordpad, dir('Games', [programs.winmine, programs.snake, programs.blocks, programs.pinball])]),
     ]),
-    dir('WINDOWS', [
-      desktop,
-      dir('COMMAND', [programs.command]),
+    dir('Documents and Settings', [dir('Lewis', [desktop, dir('Favorites', []), dir('Start Menu', [])], { readonly: false })], { readonly: false }),
+    dir('WINNT', [
+      dir('system32', [programs.command, programs.notepad, programs.control]),
       programs.notepad,
       programs.explorer,
-      programs.control,
       file('WIN.INI', { content: WIN_INI }),
     ]),
-    file('AUTOEXEC.BAT', { content: AUTOEXEC }),
-    file('CONFIG.SYS', { content: CONFIG }),
+    file('AUTOEXEC.BAT', { content: '' }),
+    file('BOOT.INI', { content: BOOT_INI }),
+    file('CONFIG.SYS', { content: '' }),
   ], { readonly: false })
 }

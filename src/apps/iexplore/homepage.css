@@ -7,7 +7,7 @@
 .hp-head h1 { margin: 0; font: 700 34px/1.1 'Times New Roman', Times, serif; text-shadow: 2px 2px #000040; }
 .hp-head h1 span { font-weight: 400; font-style: italic; font-size: 26px; }
 .hp-role { margin: 4px 0 0; font-size: 12px; color: #dfefff; letter-spacing: 1px; text-transform: uppercase; }
-.hp-ticker { overflow: hidden; white-space: nowrap; background: #000; color: #00ff00; font: 12px/20px 'L98 Pixel', monospace; }
+.hp-ticker { overflow: hidden; white-space: nowrap; background: #000; color: #00ff00; font: 12px/20px 'Courier New', monospace; }
 .hp-ticker span { display: inline-block; padding-left: 100%; animation: hp-ticker 28s linear infinite; }
 @keyframes hp-ticker { to { transform: translateX(-100%); } }
 .hp-body { display: grid; grid-template-columns: 150px minmax(0, 1fr); }
@@ -19,7 +19,7 @@
 .hp-counter b { font: 18px/1 'PixelLCD', monospace; letter-spacing: 2px; background: #000; color: #ff3030; padding: 3px 4px; border: 2px inset #c0c0c0; }
 .hp-badge { width: 88px; padding: 2px 0; border: 2px outset #c0c0c0; background: #000080; color: #fff; text-align: center; font: 9px/1.2 Verdana, sans-serif; }
 .hp-badge b { color: #ffff00; font-size: 11px; }
-.hp-badge--alt { background: #008080; }
+.hp-badge--alt { background: #3a6ea5; }
 .hp-main { padding: 14px 22px 20px; min-width: 0; }
 .hp-intro p { font-size: 14px; margin: 0 0 6px; }
 .hp-h2 { margin: 20px 0 10px; font: 700 18px/1.2 'Times New Roman', Times, serif; border-bottom: 2px solid #000080; color: #000080; }

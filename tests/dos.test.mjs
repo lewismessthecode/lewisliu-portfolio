@@ -20,7 +20,7 @@ function session() {
   const launched = []
   const out = []
   const os = { fs, data, launch: (app, opts) => launched.push([app, opts]), openPath: (p) => launched.push(['open', p]) }
-  const s = { cwd: 'C:\\WINDOWS', os, print: (t) => out.push(t), clear: () => (out.length = 0), exit: () => out.push('<exit>') }
+  const s = { cwd: 'C:\\WINNT', os, print: (t) => out.push(t), clear: () => (out.length = 0), exit: () => out.push('<exit>') }
   return { s, out, launched, fs }
 }
 
@@ -45,8 +45,8 @@ test('CD and DIR walk the shared file system', () => {
 
 test('TYPE prints text files and refuses programs', () => {
   const { s, out } = session()
-  runDos(s, 'type \\autoexec.bat')
-  assert.match(out.at(-1), /PROMPT \$p\$g/)
+  runDos(s, 'type \\boot.ini')
+  assert.match(out.at(-1), /Lewis 2000 Professional/)
   runDos(s, 'type notepad.exe')
   assert.match(out.at(-1), /cannot be run in DOS mode/)
 })

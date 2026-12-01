@@ -1,4 +1,4 @@
-/** Shape of the site content passed from Astro to the Lewis98 shell. */
+/** Shape of the site content passed from Astro to the Lewis 2000 shell. */
 export interface SiteData {
   readonly about: string;
   readonly skills: ReadonlyArray<{

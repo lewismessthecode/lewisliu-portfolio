@@ -67,7 +67,7 @@ function help(s: DosSession) {
       'START    Starts a program, document or folder.',
       'TIME     Displays the time.',
       'TYPE     Displays the contents of a text file.',
-      'VER      Displays the Lewis98 version.',
+      'VER      Displays the Lewis 2000 version.',
       '',
       'Lewis-specific:',
       'ABOUT    Who is Lewis?          PROJECTS  List projects',
@@ -131,7 +131,7 @@ export function runDos(s: DosSession, raw: string): void {
     case 'cls':
       return s.clear()
     case 'ver':
-      return s.print('\nLewis98 [Version 4.10.2222]\n')
+      return s.print('\nLewis 2000 [Version 5.00.1997]\n')
     case 'date':
       return s.print(`Current date is ${new Date().toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit' })}`)
     case 'time':
@@ -225,7 +225,7 @@ export function runDos(s: DosSession, raw: string): void {
       s.cwd = 'C:\\My Documents\\Writing'
       return dir(s)
     case 'win':
-      return s.print('Lewis98 is already running.')
+      return s.print('Lewis 2000 is already running.')
     case 'format':
       return s.print('Nice try. Drive C: is write-protected.', 'err')
   }

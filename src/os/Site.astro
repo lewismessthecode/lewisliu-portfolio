@@ -1,12 +1,12 @@
 ---
 import { readdir } from 'node:fs/promises'
-import Lewis98 from './Lewis98'
+import LewisOS from './LewisOS'
 import Homepage from '../apps/iexplore/Homepage.astro'
 import { getSiteData, profile } from '../lib/site-data'
 import { glyphCss } from './icons/glyphs'
 import enResumeHtml from '../data/resume/resume.en.html?raw'
 import zhResumeHtml from '../data/resume/resume.zh.html?raw'
-import './theme/win98.css'
+import './theme/classic.css'
 import './theme/shell.css'
 import '../apps/iexplore/homepage.css'
 
@@ -29,7 +29,7 @@ const tracks = audioFiles
 const resumeBody = (html: string) => html.match(/<main>([\s\S]*?)<\/main>/)?.[1].trim() ?? ''
 const resumePages = { en: resumeBody(enResumeHtml), zh: resumeBody(zhResumeHtml) }
 const canonicalUrl = new URL(Astro.url.pathname, 'https://lewisliu.space/').href
-const title = `${profile.name} · Lewis98`
+const title = `${profile.name} · Lewis 2000`
 ---
 <!doctype html>
 <html lang="en" data-boot>
@@ -38,7 +38,7 @@ const title = `${profile.name} · Lewis98`
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
     <title>{title}</title>
     <meta name="description" content={profile.description} />
-    <meta name="theme-color" content="#008080" />
+    <meta name="theme-color" content="#3a6ea5" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={profile.description} />
     <meta property="og:type" content="website" />
@@ -47,7 +47,6 @@ const title = `${profile.name} · Lewis98`
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" href="/fonts/FusionPixel12.woff2" as="font" type="font/woff2" crossorigin />
     <style set:html={glyphCss}></style>
     <script is:inline>
       // Hide the desktop until React decides whether to show the boot sequence (first visit per session).
@@ -61,6 +60,6 @@ const title = `${profile.name} · Lewis98`
     <noscript><style>html[data-boot] .desk, html[data-boot] .taskbar { visibility: visible !important; }</style></noscript>
   </head>
   <body>
-    <Lewis98 client:load data={data} tracks={tracks} resumePages={resumePages}><Homepage /></Lewis98>
+    <LewisOS client:load data={data} tracks={tracks} resumePages={resumePages}><Homepage /></LewisOS>
   </body>
 </html>

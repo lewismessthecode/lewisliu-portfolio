@@ -14,7 +14,7 @@ import { PlayerContext } from './player'
 import { createSettings, hydrateSettings, PATTERNS, SCHEMES } from './settings'
 import DesktopIcons from './shell/DesktopIcons'
 import Pet from './shell/Pet'
-import { Bios, SafeToTurnOff, ShutdownDialog, ShuttingDown, Splash, type PowerPhase } from './shell/Power'
+import { Bios, Loader, PowerButton, SafeToTurnOff, SavingSettings, ShutdownDialog, Splash, type PowerPhase, type ShutdownChoice } from './shell/Power'
 import Screensaver from './shell/Screensaver'
 import Taskbar from './shell/Taskbar'
 import { playCue, type Cue } from './sounds'
@@ -24,7 +24,7 @@ import WindowLayer from './wm/WindowLayer'
 const BOOTED_KEY = 'l98.booted'
 const HOME_RECT = { x: 168, y: 12, w: 820, h: 600 }
 
-export default function Lewis98({
+export default function LewisOS({
   data,
   tracks,
   resumePages,
@@ -75,7 +75,7 @@ export default function Lewis98({
         return new Promise((resolve) => {
           const token = Math.random().toString(36).slice(2)
           resolvers.current.set(token, resolve)
-          kernel.wm.open('msgbox', { title: options.title ?? 'Lewis98', props: { ...options, token } })
+          kernel.wm.open('msgbox', { title: options.title ?? 'Lewis 2000', props: { ...options, token } })
         })
       },
       openPath(path) {
@@ -107,7 +107,7 @@ export default function Lewis98({
           void api.msgBox({
             title: 'Open With',
             icon: 'info',
-            text: `Lewis98 doesn't know which program to use to open '${node.name}'.`,
+            text: `Lewis 2000 doesn't know which program to use to open '${node.name}'.`,
           })
       },
       requestShutdown: () => setPhase('confirm'),
@@ -139,7 +139,7 @@ export default function Lewis98({
       /* ignore */
     }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!booted && !reduced) setPhase('bios')
+    if (!booted && !reduced) setPhase('standby')
     document.documentElement.removeAttribute('data-boot')
   }, [])
 
@@ -229,10 +229,22 @@ export default function Lewis98({
     backgroundSize: pattern ? '8px 8px' : undefined,
   }
 
+  const [pendingChoice, setPendingChoice] = useState<ShutdownChoice>('shutdown')
+
   const powerOn = () => {
     kernel.wm.closeAll()
     kernel.wm.open('iexplore', { props: { url: 'lewis://home' }, rect: HOME_RECT })
     setPhase('bios')
+  }
+
+  const finishShutdown = () => {
+    if (pendingChoice === 'restart') powerOn()
+    else if (pendingChoice === 'logoff') {
+      kernel.wm.closeAll()
+      kernel.wm.open('iexplore', { props: { url: 'lewis://home' }, rect: HOME_RECT })
+      setPhase('on')
+      sound('startup')
+    } else setPhase('off')
   }
 
   return (
@@ -247,32 +259,36 @@ export default function Lewis98({
             {settings.pet && <Pet />}
           </div>
           <Taskbar />
-          {phase === 'bios' && <Bios onDone={() => setPhase('splash')} />}
-          {phase === 'splash' && <Splash onDone={() => setPhase('on')} />}
+          {phase === 'standby' && <PowerButton onPower={() => setPhase('bios')} />}
+          {phase === 'bios' && <Bios onDone={() => setPhase('loader')} />}
+          {phase === 'loader' && <Loader onDone={() => setPhase('splash')} />}
+          {phase === 'splash' && (
+            <Splash
+              onDone={() => {
+                setPhase('on')
+                sound('startup')
+              }}
+            />
+          )}
           {phase === 'confirm' && (
             <ShutdownDialog
               onCancel={() => setPhase('on')}
               onChoose={(choice) => {
                 player.stop()
-                if (choice === 'logoff') {
-                  kernel.wm.closeAll()
-                  sound('shutdown')
-                  setPhase('on')
-                } else if (choice === 'dos') {
+                if (choice === 'dos') {
                   kernel.wm.closeAll()
                   setPhase('on')
                   kernel.wm.open('dos', { props: { fullscreen: true } })
                   const id = kernel.wm.findByApp('dos')[0]?.id
                   if (id && kernel.wm.getState().windows[id].state !== 'maximized') kernel.wm.toggleMaximize(id)
-                } else if (choice === 'restart') {
-                  kernel.wm.closeAll()
-                  kernel.wm.open('iexplore', { props: { url: 'lewis://home' }, rect: HOME_RECT })
-                  setPhase('bios')
-                } else setPhase('shutting')
+                  return
+                }
+                setPendingChoice(choice)
+                setPhase('saving')
               }}
             />
           )}
-          {phase === 'shutting' && <ShuttingDown onDone={() => setPhase('off')} />}
+          {phase === 'saving' && <SavingSettings onDone={finishShutdown} text={pendingChoice === 'logoff' ? 'Logging off...' : 'Saving your settings...'} />}
           {phase === 'off' && <SafeToTurnOff onPower={powerOn} />}
           {saver && settings.screensaver !== 'none' && <Screensaver kind={settings.screensaver} onExit={() => setSaver(false)} />}
         </div>

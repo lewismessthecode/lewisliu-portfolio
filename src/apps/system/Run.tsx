@@ -42,7 +42,7 @@ export default function Run({ win }: AppProps) {
     >
       <div className="dlg-row" style={{ alignItems: 'flex-start' }}>
         <img src={iconSrc('run', 32)} width={32} height={32} alt="" />
-        <p>Type the name of a program, folder, document, or Internet resource, and Lewis98 will open it for you.</p>
+        <p>Type the name of a program, folder, document, or Internet resource, and Lewis 2000 will open it for you.</p>
       </div>
       <div className="dlg-row">
         <label htmlFor="run-input">

@@ -74,7 +74,19 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
     os.openPath(join(DESKTOP, node.name))
   }
 
-  const deleteNode = async (node: FsNode) => {
+  const binFull = fs.recycled().length > 0
+  const isBin = (node: FsNode) => node.type === 'file' && node.props?.path === 'Recycle Bin'
+
+  const emptyBin = async () => {
+    const count = fs.recycled().length
+    if (!count) return
+    const answer = await os.msgBox({ title: 'Confirm Multiple File Delete', icon: 'question', text: `Are you sure you want to delete all of the ${count} item(s) in the Recycle Bin?`, buttons: ['Yes', 'No'] })
+    if (answer !== 'Yes') return
+    fs.emptyBin()
+    os.sound('recycle')
+  }
+
+  const deleteNode = async (node: FsNode, permanent = false) => {
     const path = join(DESKTOP, node.name)
     if ((node as { readonly?: boolean }).readonly) {
       void os.msgBox({ title: 'Error Deleting File', icon: 'error', text: `Cannot delete ${displayName(node)}: Access is denied.\n\nThe source file may be in use.` })
@@ -83,12 +95,13 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
     const answer = await os.msgBox({
       title: node.type === 'dir' ? 'Confirm Folder Delete' : 'Confirm File Delete',
       icon: 'question',
-      text: `Are you sure you want to send '${displayName(node)}' to the Recycle Bin?`,
+      text: permanent ? `Are you sure you want to delete '${displayName(node)}'?` : `Are you sure you want to send '${displayName(node)}' to the Recycle Bin?`,
       buttons: ['Yes', 'No'],
     })
     if (answer !== 'Yes') return
     try {
-      fs.remove(path)
+      if (permanent) fs.purge(path)
+      else fs.remove(path)
       os.sound('recycle')
     } catch (error) {
       void os.msgBox({ title: 'Error Deleting File', icon: 'error', text: `Cannot delete ${displayName(node)}: ${(error as Error).message}` })
@@ -148,6 +161,7 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
     const userItem = !(target as { readonly?: boolean }).readonly
     return [
       { label: '&Open', bold: true, onSelect: () => open(target) },
+      ...(isBin(target) ? ([{ label: 'Empty Recycle &Bin', disabled: !binFull, onSelect: () => void emptyBin() }] as MenuEntry[]) : []),
       ...(target.type === 'dir' ? [{ label: '&Explore', onSelect: () => open(target) } as MenuEntry] : []),
       'sep',
       { label: 'Cu&t', disabled: true },
@@ -249,7 +263,7 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
     const node = nodes.find((n) => n.name === focus)
     if (!node) return
     if (event.key === 'Enter') open(node)
-    else if (event.key === 'Delete') void deleteNode(node)
+    else if (event.key === 'Delete') void deleteNode(node, event.shiftKey)
     else if (event.key === 'F2' && !(node as { readonly?: boolean }).readonly) setRenaming(node.name)
   }
 
@@ -291,7 +305,7 @@ export default function DesktopIcons({ height }: { readonly height: number }) {
         const p = layout[node.name]
         const isSel = selected.has(node.name)
         const isDrag = drag?.name === node.name
-        const icon = iconFor(node)
+        const icon = iconFor(node, binFull)
         const label = displayName(node)
         return (
           <div

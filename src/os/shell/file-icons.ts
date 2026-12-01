@@ -16,7 +16,8 @@ const BY_EXT: Record<string, string> = {
   com: 'dos',
 }
 
-export function iconFor(node: FsNode): string {
+export function iconFor(node: FsNode, binFull = false): string {
+  if (node.icon === 'recycle') return binFull ? 'recycleFull' : 'recycle'
   if (node.icon) return node.icon
   if (node.type === 'dir') return 'folder'
   return BY_EXT[extname(node.name)] ?? 'document'

@@ -14,7 +14,7 @@
   border: 0;
   background: var(--face);
   box-shadow: inset -2px -2px var(--shadow), inset 2px 2px var(--hilight);
-  font: 700 12px/16px 'L98 Pixel', sans-serif;
+  font: 700 12px/16px Tahoma, Verdana, sans-serif;
   text-align: center;
   display: grid;
   place-items: center;

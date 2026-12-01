@@ -1,6 +1,5 @@
 import { createElement, type ReactNode } from 'react'
 import { Painter } from '../../os/icons/painter'
-import { gridToDataUri } from '../../os/icons/pixel'
 import { QQ_EMOTICONS } from '../../lib/qq-bot'
 
 /** Original pixel emoticons in the classic round-yellow-face style. */
@@ -73,7 +72,7 @@ export function emoticonSrc(code: string): string {
   if (!uri) {
     const p = new Painter(24)
     ;(DRAW[code] ?? DRAW['[微笑]'])(p)
-    uri = gridToDataUri(p.rows())
+    uri = p.toDataUri()
     cache.set(code, uri)
   }
   return uri

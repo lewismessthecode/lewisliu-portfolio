@@ -13,13 +13,13 @@ export default function SystemProperties({ win }: AppProps) {
       </div>
       <div className="sysprops-text">
         <h3>System:</h3>
-        <p className="indent">Lewis98</p>
-        <p className="indent">Second Edition</p>
-        <p className="indent">4.10.2222 A</p>
+        <p className="indent">Lewis 2000</p>
+        <p className="indent">5.00.1997</p>
+        <p className="indent">Service Pack 4</p>
         <h3>Registered to:</h3>
         <p className="indent">{profile.name}</p>
         <p className="indent">{profile.role}</p>
-        <p className="indent">10319-OEM-0019980-81598</p>
+        <p className="indent">51873-OEM-0001997-11120</p>
         <h3>Computer:</h3>
         <p className="indent">GenuineIntel</p>
         <p className="indent">Pentium(r) II Processor</p>

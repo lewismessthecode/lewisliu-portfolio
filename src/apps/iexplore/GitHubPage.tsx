@@ -86,7 +86,7 @@ export default function GitHubPage({ url }: { readonly url: string }) {
   return (
     <div className="ie-doc ie-gh">
       <div className="ie-gh-banner">
-        <b>GitHub</b> <span>— viewed through the Lewis98 offline gateway</span>
+        <b>GitHub</b> <span>— viewed through the Lewis 2000 offline gateway</span>
         <a href={url} target="_blank" rel="noopener noreferrer">
           Open original ↗
         </a>

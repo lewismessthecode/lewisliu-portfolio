@@ -41,7 +41,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
     { label: 'Online Services', icon: 'programs', items: [{ label: 'QQ2008', icon: 'qq', onSelect: launch('qq') }] },
     { label: 'StartUp', icon: 'programs', items: [{ label: '(Empty)', disabled: true }] },
     { label: 'Internet Explorer', icon: 'globe', onSelect: launch('iexplore') },
-    { label: 'MS-DOS Prompt', icon: 'dos', onSelect: launch('dos') },
+    { label: 'Command Prompt', icon: 'dos', onSelect: launch('dos') },
     { label: 'Windows Explorer', icon: 'folderOpen', onSelect: launch('explorer', { props: { path: 'C:\\' } }) },
   ]
   const favorites: MenuEntry[] = [
@@ -64,19 +64,19 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
     { label: '&Taskbar & Start Menu...', icon: 'settings', onSelect: launch('display') },
   ]
   const find: MenuEntry[] = [
-    { label: '&Files or Folders...', icon: 'find', onSelect: launch('explorer', { props: { path: 'C:\\My Documents\\Projects' } }) },
+    { label: 'For &Files or Folders...', icon: 'find', onSelect: launch('explorer', { props: { path: 'C:\\My Documents\\Projects' } }) },
     { label: 'On the &Internet...', icon: 'globe', onSelect: url('lewis://search') },
     { label: '&People...', icon: 'user', onSelect: launch('qq') },
   ]
 
   const items: Array<StartItem | 'sep'> = [
-    { label: 'Lewis98 &Update', icon: 'globe', onSelect: url('https://github.com/lewismessthecode') },
+    { label: 'Lewis &Update', icon: 'globe', onSelect: url('https://github.com/lewismessthecode') },
     'sep',
     { label: '&Programs', icon: 'programs', items: programs },
     { label: 'F&avorites', icon: 'folder', items: favorites },
     { label: '&Documents', icon: 'documents', items: documents },
     { label: '&Settings', icon: 'settings', items: settings },
-    { label: '&Find', icon: 'find', items: find },
+    { label: 'S&earch', icon: 'find', items: find },
     { label: '&Help', icon: 'help', onSelect: () => os.openPath('C:\\My Documents\\README.TXT') },
     { label: '&Run...', icon: 'run', onSelect: () => os.showRun() },
     'sep',
@@ -120,7 +120,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
     >
       <div className="start-banner" aria-hidden="true">
         <span>
-          <b>Lewis</b>98
+          <b>Lewis</b>2000 <i>Professional</i>
         </span>
       </div>
       <div className="start-items">

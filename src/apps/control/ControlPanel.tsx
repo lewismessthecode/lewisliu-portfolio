@@ -19,7 +19,7 @@ export default function ControlPanel({ win }: AppProps) {
   const current = APPLETS.find((a) => a.name === sel)
   return (
     <div className="explorer">
-      <MenuBar menus={[{ label: '&File', items: [{ label: '&Close', onSelect: () => os.wm.close(win.id) }] }, { label: '&View', items: [{ label: 'Lar&ge Icons', radio: true, checked: true }] }, { label: '&Help', items: [{ label: '&About Lewis98', onSelect: () => os.launch('sysprops') }] }]} />
+      <MenuBar menus={[{ label: '&File', items: [{ label: '&Close', onSelect: () => os.wm.close(win.id) }] }, { label: '&View', items: [{ label: 'Lar&ge Icons', radio: true, checked: true }] }, { label: '&Help', items: [{ label: '&About Lewis 2000', onSelect: () => os.launch('sysprops') }] }]} />
       <div className="ex-main sunken">
         <aside className="ex-webview">
           <img src={iconSrc('controlPanel', 32)} width={32} height={32} alt="" />

@@ -16,6 +16,10 @@ interface Entry {
   readonly size: string
   readonly open: () => void
   readonly node?: FsNode
+  /** Recycle Bin entries: id inside the bin + where they came from. */
+  readonly recycledId?: string
+  readonly origin?: string
+  readonly deletedAt?: string
 }
 
 const SPECIAL_ICON: Record<string, string> = { 'My Computer': 'computer', 'Recycle Bin': 'recycle', 'Control Panel': 'controlPanel' }
@@ -56,6 +60,7 @@ export default function Explorer({ win }: AppProps) {
   useEffect(() => {
     setAddress(path)
     setSelected(null)
+    if (path === 'Recycle Bin') setView('details')
     const title = path === 'My Computer' || path === 'Recycle Bin' ? path : path.length <= 3 ? `(${path.slice(0, 2)})` : basename(path)
     os.wm.setTitle(win.id, title)
   }, [path, os, win.id])
@@ -86,12 +91,24 @@ export default function Explorer({ win }: AppProps) {
     if (path === 'My Computer') {
       return [
         { name: 'A:', label: '3½ Floppy (A:)', icon: 'floppy', kind: '3½ Inch Floppy Disk', size: '', open: () => navigate('A:\\') },
-        { name: 'C:', label: 'Lewis98 (C:)', icon: 'drive', kind: 'Local Disk', size: '4.3GB', open: () => navigate('C:\\') },
+        { name: 'C:', label: 'Local Disk (C:)', icon: 'drive', kind: 'Local Disk', size: '4.3GB', open: () => navigate('C:\\') },
         { name: 'D:', label: 'Projects (D:)', icon: 'cdrom', kind: 'CD-ROM Disc', size: '650MB', open: () => navigate('D:\\') },
         { name: 'Control Panel', label: 'Control Panel', icon: 'controlPanel', kind: 'System Folder', size: '', open: () => os.launch('control') },
       ]
     }
-    if (path === 'Recycle Bin') return []
+    if (path === 'Recycle Bin') {
+      return os.fs.recycled().map((item) => ({
+        name: item.id,
+        label: item.name,
+        icon: item.type === 'dir' ? 'folder' : iconFor({ type: 'file', name: item.name }),
+        kind: item.type === 'dir' ? 'File Folder' : kindOf({ type: 'file', name: item.name }),
+        size: '',
+        recycledId: item.id,
+        origin: item.origin,
+        deletedAt: item.deletedAt ? new Date(item.deletedAt).toLocaleString('en-US') : '',
+        open: () => restore(item.id),
+      }))
+    }
     return os.fs.list(path).map((node) => ({
       name: node.name,
       label: displayName(node),
@@ -110,8 +127,44 @@ export default function Explorer({ win }: AppProps) {
   }
 
   const sel = entries.find((e) => e.name === selected)
-  const folderName = SPECIAL_ICON[path] ? path : path.length <= 3 ? 'Lewis98 (C:)' : basename(path)
-  const folderIcon = SPECIAL_ICON[path] ?? (path.length <= 3 ? 'drive' : 'folderOpen')
+  const inBin = path === 'Recycle Bin'
+
+  function restore(id: string) {
+    tryDo(() => {
+      os.fs.restore(id)
+      setSelected(null)
+    })
+  }
+
+  async function emptyBin() {
+    const count = os.fs.recycled().length
+    if (!count) return
+    const answer = await os.msgBox({ title: 'Confirm Multiple File Delete', icon: 'question', text: `Are you sure you want to delete all of the ${count} item(s) in the Recycle Bin?`, buttons: ['Yes', 'No'] })
+    if (answer !== 'Yes') return
+    os.fs.emptyBin()
+    os.sound('recycle')
+  }
+
+  async function deleteSelected(permanent: boolean) {
+    if (!sel) return
+    if (sel.recycledId) {
+      const answer = await os.msgBox({ title: 'Confirm File Delete', icon: 'question', text: `Are you sure you want to delete '${sel.label}'?`, buttons: ['Yes', 'No'] })
+      if (answer === 'Yes') tryDo(() => os.fs.purge(`C:\\RECYCLED\\${sel.recycledId}\\${sel.label}`))
+      return
+    }
+    if (!sel.node || sel.node.readonly) return
+    const answer = await os.msgBox({
+      title: 'Confirm File Delete',
+      icon: 'question',
+      text: permanent ? `Are you sure you want to delete '${sel.label}'?` : `Are you sure you want to send '${sel.label}' to the Recycle Bin?`,
+      buttons: ['Yes', 'No'],
+    })
+    if (answer !== 'Yes') return
+    tryDo(() => (permanent ? os.fs.purge(join(path, sel.name)) : os.fs.remove(join(path, sel.name))))
+    os.sound('recycle')
+  }
+  const folderName = SPECIAL_ICON[path] ? path : path.length <= 3 ? 'Local Disk (C:)' : basename(path)
+  const folderIcon = inBin ? (entries.length ? 'recycleFull' : 'recycle') : SPECIAL_ICON[path] ?? (path.length <= 3 ? 'drive' : 'folderOpen')
 
   const viewItems: MenuEntry[] = (
     [
@@ -140,7 +193,14 @@ export default function Explorer({ win }: AppProps) {
                 ],
               },
               'sep',
-              { label: '&Delete', disabled: !sel?.node || Boolean(sel.node.readonly), onSelect: () => sel && tryDo(() => os.fs.remove(join(path, sel.name))) },
+              ...(inBin
+                ? ([
+                    { label: '&Restore', disabled: !sel, onSelect: () => sel?.recycledId && restore(sel.recycledId) },
+                    { label: 'Empty Recycle &Bin', disabled: !entries.length, onSelect: () => void emptyBin() },
+                    'sep',
+                  ] as MenuEntry[])
+                : []),
+              { label: '&Delete', disabled: !sel || (!sel.recycledId && (!sel.node || Boolean(sel.node.readonly))), onSelect: () => void deleteSelected(false) },
               { label: 'P&roperties', disabled: !sel, onSelect: () => sel && void os.msgBox({ title: `${sel.label} Properties`, icon: 'info', text: `${sel.label}\n\nType: ${sel.kind}\nLocation: ${path}\nSize: ${sel.size || '—'}` }) },
               'sep',
               { label: '&Close', onSelect: () => os.wm.close(win.id) },
@@ -150,7 +210,7 @@ export default function Explorer({ win }: AppProps) {
           { label: '&View', items: [...viewItems, 'sep', { label: '&Refresh', shortcut: 'F5', onSelect: () => setSelected(null) }] },
           { label: '&Go', items: [{ label: '&Back', disabled: at === 0, onSelect: () => setAt(at - 1) }, { label: '&Forward', disabled: at >= history.length - 1, onSelect: () => setAt(at + 1) }, { label: '&Up One Level', onSelect: up }, 'sep', { label: '&My Computer', onSelect: () => navigate('My Computer') }, { label: 'My &Documents', onSelect: () => navigate('C:\\My Documents') }] },
           { label: 'F&avorites', items: [{ label: 'My Portfolio', icon: 'globe', onSelect: () => os.launch('iexplore', { props: { url: 'lewis://home', nonce: Date.now() } }) }] },
-          { label: '&Help', items: [{ label: '&About Lewis98', onSelect: () => os.launch('sysprops') }] },
+          { label: '&Help', items: [{ label: '&About Lewis 2000', onSelect: () => os.launch('sysprops') }] },
         ]}
       />
       <div className="toolbar ex-toolbar">
@@ -163,7 +223,7 @@ export default function Explorer({ win }: AppProps) {
         <ToolButton icon="copy" label="Copy" disabled />
         <ToolButton icon="paste" label="Paste" disabled />
         <div className="toolbar-sep" />
-        <ToolButton icon="delete" label="Delete" disabled={!sel?.node || Boolean(sel.node.readonly)} onClick={() => sel && tryDo(() => os.fs.remove(join(path, sel.name)))} />
+        <ToolButton icon="delete" label="Delete" disabled={!sel || (!sel.recycledId && (!sel.node || Boolean(sel.node.readonly)))} onClick={() => void deleteSelected(false)} />
         <ToolButton icon="props" label="Properties" disabled={!sel} onClick={() => sel && void os.msgBox({ title: `${sel.label} Properties`, icon: 'info', text: `${sel.label}\n\nType: ${sel.kind}\nLocation: ${path}` })} />
         <div className="toolbar-sep" />
         <ToolButton icon="views" label="Views" onClick={() => setView((v) => (({ large: 'small', small: 'list', list: 'details', details: 'large' }) as const)[v])} />
@@ -199,8 +259,15 @@ export default function Explorer({ win }: AppProps) {
                 </>
               )}
             </p>
-          ) : path === 'Recycle Bin' ? (
-            <p>This folder is empty. Everything you delete on this desktop is gone for good — just like 1998.</p>
+          ) : inBin ? (
+            <>
+              <p>{entries.length ? 'This folder contains files and folders that you have deleted from your computer. To restore an item, select it and choose Restore.' : 'The Recycle Bin is empty.'}</p>
+              <p>
+                <button type="button" className="btn small" disabled={!entries.length} onClick={() => void emptyBin()}>
+                  Empty Recycle Bin
+                </button>
+              </p>
+            </>
           ) : (
             <p>Select an item to view its description.</p>
           )}
@@ -211,6 +278,7 @@ export default function Explorer({ win }: AppProps) {
           tabIndex={0}
           onPointerDown={(event) => event.target === event.currentTarget && setSelected(null)}
           onKeyDown={(event) => {
+            if (event.key === 'Delete') void deleteSelected(event.shiftKey)
             if (event.key === 'Enter' && sel) sel.open()
             if (event.key === 'Backspace') up()
           }}
@@ -218,8 +286,8 @@ export default function Explorer({ win }: AppProps) {
           {view === 'details' && (
             <div className="ex-head">
               <span>Name</span>
-              <span>Size</span>
-              <span>Type</span>
+              <span>{inBin ? 'Original Location' : 'Size'}</span>
+              <span>{inBin ? 'Date Deleted' : 'Type'}</span>
             </div>
           )}
           {entries.map((entry) => (
@@ -238,8 +306,8 @@ export default function Explorer({ win }: AppProps) {
               <span className="ex-label">{entry.label}</span>
               {view === 'details' && (
                 <>
-                  <span className="ex-col">{entry.size}</span>
-                  <span className="ex-col">{entry.kind}</span>
+                  <span className="ex-col">{inBin ? entry.origin : entry.size}</span>
+                  <span className="ex-col">{inBin ? entry.deletedAt : entry.kind}</span>
                 </>
               )}
             </div>

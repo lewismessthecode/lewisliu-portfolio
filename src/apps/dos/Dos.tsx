@@ -9,12 +9,12 @@ interface Line {
   readonly tone?: 'err' | 'hi'
 }
 
-const BANNER = '\nLewis98 [Version 4.10.2222]\n(C)Copyright Lewis Liu 1981-1998.\n\nType HELP for a list of commands.\n'
+const BANNER = 'Lewis 2000 [Version 5.00.1997]\n(C) Copyright 1985-2000 Lewis Liu Corp.\n\nType HELP for a list of commands.\n'
 
 export default function Dos({ win, active }: AppProps) {
   const os = useOs()
   const [lines, setLines] = useState<Line[]>([{ text: BANNER }])
-  const [cwd, setCwd] = useState('C:\\WINDOWS')
+  const [cwd, setCwd] = useState('C:\\Documents and Settings\\Lewis')
   const [input, setInput] = useState('')
   const history = useRef<string[]>([])
   const histAt = useRef(-1)

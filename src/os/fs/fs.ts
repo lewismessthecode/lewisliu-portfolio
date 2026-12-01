@@ -29,13 +29,27 @@ interface OverlayEntry {
   readonly name: string
   readonly content?: string
   readonly modified: string
+  /** Set on top-level Recycle Bin entries: where the item was deleted from, and when. */
+  readonly origin?: string
+  readonly deletedAt?: string
+}
+
+/** Recycle Bin storage lives outside the visible tree: c:\recycled\<id>\<name>[\…]. */
+const BIN = 'c:\\recycled'
+
+export interface RecycledItem {
+  readonly id: string
+  readonly name: string
+  readonly type: 'file' | 'dir'
+  readonly origin: string
+  readonly deletedAt: string
 }
 
 const OVERLAY_KEY = 'l98.fs'
 /** User data is only writable inside these folders (everything else is the "ROM" of the site). */
-export const WRITABLE_ROOTS = ['c:\\my documents', 'c:\\windows\\desktop'] as const
+export const WRITABLE_ROOTS = ['c:\\my documents', 'c:\\documents and settings\\lewis\\desktop'] as const
 
-export const DESKTOP = 'C:\\WINDOWS\\Desktop'
+export const DESKTOP = 'C:\\Documents and Settings\\Lewis\\Desktop'
 export const MY_DOCUMENTS = 'C:\\My Documents'
 
 export function normalize(path: string): string {
@@ -180,12 +194,63 @@ export function createFs(root: FsDir, storage: Pick<Storage, 'getItem' | 'setIte
       })
     },
 
-    remove(path: string): void {
+    /** Delete a user item permanently (Shift+Delete / Empty Recycle Bin). */
+    purge(path: string): void {
       const key = keyOf(path)
       const overlay = store.getState().overlay
       if (!overlay[key]) throw new Error('Access denied. The file is read-only.')
-      const next = Object.fromEntries(Object.entries(overlay).filter(([k]) => k !== key && !k.startsWith(`${key}\\`)))
+      persist(Object.fromEntries(Object.entries(overlay).filter(([k]) => k !== key && !k.startsWith(`${key}\\`))))
+    },
+
+    /** Move a user item (and its subtree) to the Recycle Bin. */
+    remove(path: string): void {
+      const key = keyOf(path)
+      const overlay = store.getState().overlay
+      const entry = overlay[key]
+      if (!entry) throw new Error('Access denied. The file is read-only.')
+      const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+      const binKey = `${BIN}\\${id}\\${entry.name.toLowerCase()}`
+      const next: Record<string, OverlayEntry> = {}
+      for (const [k, e] of Object.entries(overlay)) {
+        if (k === key) next[binKey] = { ...e, origin: normalize(parentOf(path)), deletedAt: new Date().toISOString() }
+        else if (k.startsWith(`${key}\\`)) next[binKey + k.slice(key.length)] = e
+        else next[k] = e
+      }
       persist(next)
+    },
+
+    recycled(): RecycledItem[] {
+      return Object.entries(store.getState().overlay)
+        .filter(([k, e]) => k.startsWith(`${BIN}\\`) && e.origin !== undefined)
+        .map(([k, e]) => ({ id: k.split('\\')[2], name: e.name, type: e.type, origin: e.origin!, deletedAt: e.deletedAt ?? '' }))
+        .sort((a, b) => b.deletedAt.localeCompare(a.deletedAt))
+    },
+
+    /** Put a recycled item back where it came from (renaming on collision); returns its new path. */
+    restore(id: string): string {
+      const overlay = store.getState().overlay
+      const prefix = `${BIN}\\${id}\\`
+      const topKey = Object.keys(overlay).find((k) => k.startsWith(prefix) && !k.slice(prefix.length).includes('\\'))
+      if (!topKey) throw new Error('The item is no longer in the Recycle Bin.')
+      const top = overlay[topKey]
+      const origin = top.origin ?? MY_DOCUMENTS
+      const dir = fs.exists(origin) ? origin : MY_DOCUMENTS
+      const name = fs.uniqueName(dir, top.name)
+      const target = keyOf(join(dir, name))
+      const next: Record<string, OverlayEntry> = {}
+      for (const [k, e] of Object.entries(overlay)) {
+        if (k === topKey) {
+          const { origin: _o, deletedAt: _d, ...rest } = e
+          next[target] = { ...rest, name }
+        } else if (k.startsWith(`${topKey}\\`)) next[target + k.slice(topKey.length)] = e
+        else next[k] = e
+      }
+      persist(next)
+      return join(dir, name)
+    },
+
+    emptyBin(): void {
+      persist(Object.fromEntries(Object.entries(store.getState().overlay).filter(([k]) => !k.startsWith(`${BIN}\\`))))
     },
 
     rename(path: string, newName: string): string {
