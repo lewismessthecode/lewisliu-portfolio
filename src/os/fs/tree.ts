@@ -113,6 +113,7 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
     snake: exe('SNAKE.EXE', 'snake', 'snake'),
     blocks: exe('BLOCKS.EXE', 'blocks', 'blocks'),
     pinball: exe('PINBALL.EXE', 'pinball', 'pinball'),
+    sol: exe('SOL.EXE', 'solitaire', 'cards'),
     wordpad: exe('WORDPAD.EXE', 'wordpad', 'resume'),
     control: exe('CONTROL.EXE', 'control', 'controlPanel'),
   }
@@ -127,6 +128,7 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
     exe('QQ2008.lnk', 'qq', 'qq'),
     exe('TTPlayer.lnk', 'ttplayer', 'cd'),
     exe('Command Prompt.lnk', 'dos', 'dos'),
+    exe('Solitaire.lnk', 'solitaire', 'cards'),
     exe('Ship It! Pinball.lnk', 'pinball', 'pinball'),
     file('README.TXT', { content: README, icon: 'notepad' }),
   ], { readonly: false })
@@ -143,7 +145,7 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
       dir('Internet Explorer', [programs.iexplore]),
       dir('Tencent', [dir('QQ', [programs.qq])]),
       dir('TTPlayer', [programs.tt]),
-      dir('Accessories', [programs.wordpad, dir('Games', [programs.winmine, programs.snake, programs.blocks, programs.pinball])]),
+      dir('Accessories', [programs.wordpad, dir('Games', [programs.winmine, programs.sol, programs.snake, programs.blocks, programs.pinball])]),
     ]),
     dir('Documents and Settings', [dir('Lewis', [desktop, dir('Favorites', []), dir('Start Menu', [])], { readonly: false })], { readonly: false }),
     dir('WINNT', [

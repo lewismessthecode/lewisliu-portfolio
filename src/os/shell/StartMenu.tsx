@@ -22,6 +22,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
 
   const games: MenuEntry[] = [
     { label: 'Minesweeper', icon: 'mine', onSelect: launch('minesweeper') },
+    { label: 'Solitaire', icon: 'cards', onSelect: launch('solitaire') },
     { label: 'Ship It! Pinball', icon: 'pinball', onSelect: launch('pinball') },
     { label: 'Snake', icon: 'snake', onSelect: launch('snake') },
     { label: 'Blocks', icon: 'blocks', onSelect: launch('blocks') },

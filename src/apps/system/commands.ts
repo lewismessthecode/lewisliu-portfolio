@@ -13,6 +13,8 @@ export const PROGRAMS: Record<string, string> = {
   snake: 'snake',
   blocks: 'blocks',
   pinball: 'pinball',
+  sol: 'solitaire',
+  solitaire: 'solitaire',
   qq: 'qq',
   ttplayer: 'ttplayer',
   wordpad: 'wordpad',
