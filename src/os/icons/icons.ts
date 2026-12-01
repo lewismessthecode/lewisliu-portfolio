@@ -488,6 +488,87 @@ const win2k = {
     folder2k(p)
     p.poly([[17, 2], [27, 12], [21, 12], [21, 24], [13, 24], [13, 12], [7, 12]], { fill: '#2f2f2f' })
   },
+  calc(p) {
+    p.rect(3, 2, 26, 28, beige(p))
+    p.rect(6, 5, 20, 7, { fill: '#b8d4a8', outline: '#404040' })
+    if (p.size >= 32) p.stamp(8, 8, tinyText('0').map((r) => r.replace(/w/g, 'k')))
+    const keys = [[6, 15], [13, 15], [20, 15], [6, 21], [13, 21], [20, 21], [6, 26], [13, 26]]
+    for (const [x, y] of keys) p.rect(x, y, 5, 4, { fill: '#e8e8e8', outline: '#606060' })
+    p.rect(20, 21, 5, 9, { fill: '#f0a040', outline: '#804000' })
+  },
+  paint(p) {
+    p.rect(2, 2, 28, 22, { fill: '#ffffff', outline: '#404040' })
+    p.circle(10, 10, 3, '#d02020')
+    p.circle(17, 8, 2.5, '#2040d0')
+    p.circle(21, 14, 3, '#e0c020')
+    p.line(6, 17, 20, 18, '#208020')
+    // palette + brush
+    p.ellipse(10, 25, 7, 4, { fill: '#d4c8a8', outline: '#6a5a3a' })
+    p.circle(7, 24, 1, '#d02020')
+    p.circle(10, 23, 1, '#2040d0')
+    p.circle(13, 24, 1, '#20a020')
+    p.line(18, 30, 28, 20, '#8a5a2a')
+    p.rect(27, 18, 2, 4, { fill: '#c0c0c0', outline: '#404040' })
+  },
+  sync(p) {
+    p.circle(16, 16, 12, { fill: '.', outline: '#3a6ea5' })
+    p.circle(16, 16, 11, { fill: '.', outline: '#6fa8e0' })
+    p.poly([[16, 4], [23, 12], [9, 12]], { fill: '#2f6db5', outline: '#123b6e' })
+    p.poly([[16, 28], [9, 20], [23, 20]], { fill: '#2f6db5', outline: '#123b6e' })
+  },
+  'pt-pencil'(p) {
+    p.line(5, 27, 22, 10, '#3a3a3a')
+    p.line(5, 27, 4, 30, '#3a3a3a')
+    p.poly([[22, 6], [27, 11], [24, 14], [19, 9]], { fill: '#e0b040', outline: '#5a4010' })
+    p.poly([[4, 31], [6, 25], [9, 28]], { fill: '#202020' })
+  },
+  'pt-brush'(p) {
+    p.line(6, 28, 20, 12, '#8a5a2a')
+    p.line(7, 29, 21, 13, '#8a5a2a')
+    p.rect(20, 7, 6, 8, { fill: '#c0c0c0', outline: '#404040' })
+    p.rect(19, 14, 8, 3, { fill: '#a0a0a0', outline: '#404040' })
+    p.circle(5, 28, 3, '#202020')
+  },
+  'pt-eraser'(p) {
+    p.poly([[6, 20], [18, 8], [27, 17], [15, 29]], { fill: '#f2a0b8', outline: '#60303f' })
+    p.poly([[12, 14], [18, 8], [27, 17], [21, 23]], { fill: '#ffffff', outline: '#60303f' })
+    p.rect(3, 26, 26, 4, { fill: '#ffffff', outline: '#808080' })
+  },
+  'pt-fill'(p) {
+    p.poly([[6, 16], [16, 6], [27, 17], [17, 27]], { fill: '#e8e8e8', outline: '#303030' })
+    p.poly([[8, 16], [16, 8], [25, 17], [17, 25]], { fill: '#2f6db5' })
+    p.poly([[24, 20], [30, 28], [24, 30]], { fill: '#3aa0e0' })
+  },
+  'pt-picker'(p) {
+    p.line(4, 28, 18, 14, '#303030')
+    p.circle(23, 9, 5, { fill: '.', outline: '#303030' })
+    p.rect(2, 28, 4, 3, { fill: '#303030' })
+  },
+  'pt-line'(p) {
+    p.line(4, 27, 27, 5, '#303030')
+    p.rect(2, 25, 4, 4, '#303030')
+    p.rect(25, 3, 4, 4, '#303030')
+  },
+  'pt-rect'(p) {
+    p.rect(4, 7, 24, 18, { fill: '.', outline: '#303030' })
+    p.rect(2, 5, 3, 3, '#303030')
+    p.rect(27, 24, 3, 3, '#303030')
+  },
+  'pt-ellipse'(p) {
+    p.ellipse(16, 16, 13, 10, { fill: '.', outline: '#303030' })
+    p.rect(2, 13, 3, 3, '#303030')
+    p.rect(27, 13, 3, 3, '#303030')
+  },
+  virus(p) {
+    p.circle(16, 16, 9, { fill: p.radial(13, 13, 12, '#f0a0a0', '#a00000'), outline: '#500000' })
+    for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0], [-1, -1], [1, 1], [-1, 1], [1, -1]]) {
+      p.line(16 + dx * 9, 16 + dy * 9, 16 + dx * 14, 16 + dy * 14, '#500000')
+      p.circle(16 + dx * 14, 16 + dy * 14, 1.6, '#500000')
+    }
+    p.circle(13, 14, 1.6, '#ffffff')
+    p.circle(19, 14, 1.6, '#ffffff')
+    p.rect(13, 20, 6, 1, '#500000')
+  },
 } satisfies Record<string, Draw>
 
 const allIcons: Record<string, Draw> = { ...icons, ...win2k }

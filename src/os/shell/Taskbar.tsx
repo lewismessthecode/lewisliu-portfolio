@@ -67,6 +67,7 @@ export default function Taskbar() {
   const active = useWm((s) => s.active)
   const clock24 = useSettings((s) => s.clock24)
   const soundOn = useSettings((s) => s.sound)
+  const prankOn = useSettings((s) => s.prank)
   const qq = useStore(qqStore)
   const player = usePlayer()
   const [startOpen, setStartOpen] = useState(false)
@@ -218,6 +219,16 @@ export default function Taskbar() {
           onPointerLeave={hideTip}
         >
           <img src={iconSrc('speaker', 16)} width={16} height={16} alt="" style={{ opacity: soundOn ? 1 : 0.45 }} />
+        </button>
+        <button
+          type="button"
+          className="tray-icon tray-prank"
+          aria-label={prankOn ? '恶作剧：开（点击关闭）' : '恶作剧：关（点击开启）'}
+          onClick={() => patchSettings(os.settings, { prank: !prankOn })}
+          onPointerEnter={(event) => showTip(prankOn ? '恶作剧：开 — 关掉它？' : '恶作剧：关 — 想再看一次？', event.currentTarget)}
+          onPointerLeave={hideTip}
+        >
+          <img src={iconSrc('virus', 16)} width={16} height={16} alt="" style={{ opacity: prankOn ? 1 : 0.35 }} />
         </button>
         <span
           className="tray-clock"

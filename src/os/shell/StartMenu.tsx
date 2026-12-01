@@ -16,6 +16,10 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
   const [sub, setSub] = useState<{ index: number; x: number; y: number; flipX: number } | null>(null)
   const [hot, setHot] = useState<number | null>(null)
   const timer = useRef(0)
+  // The taskbar re-renders (flashing tray icons, clock) and hands us a new onClose each time; keep
+  // the latest in a ref so the mount effect never re-runs and steals focus back to the first item.
+  const close = useRef(onClose)
+  close.current = onClose
 
   const launch = (appId: string, options?: Parameters<typeof os.launch>[1]) => () => os.launch(appId, options)
   const url = (href: string) => () => os.launch('iexplore', { props: { url: href, nonce: Date.now() } })
@@ -34,7 +38,13 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
         { label: 'Entertainment', icon: 'programs', items: [{ label: 'TTPlayer 千千静听', icon: 'cd', onSelect: launch('ttplayer') }] },
         { label: 'Games', icon: 'programs', items: games },
         { label: 'System Tools', icon: 'programs', items: [{ label: 'System Information', icon: 'computer', onSelect: launch('sysprops') }] },
+        'sep',
+        { label: 'Calculator', icon: 'calc', onSelect: launch('calculator') },
+        { label: 'Command Prompt', icon: 'dos', onSelect: launch('dos') },
         { label: 'Notepad', icon: 'notepad', onSelect: launch('notepad') },
+        { label: 'Paint', icon: 'paint', onSelect: launch('paint') },
+        { label: 'Synchronize', icon: 'sync', onSelect: launch('sysprops') },
+        { label: 'Windows Explorer', icon: 'folderOpen', onSelect: launch('explorer', { props: { path: 'C:\\' } }) },
         { label: 'WordPad', icon: 'resume', onSelect: launch('wordpad') },
       ],
     },
@@ -70,8 +80,6 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
   ]
 
   const items: Array<StartItem | 'sep'> = [
-    { label: 'Lewis &Update', icon: 'globe', onSelect: url('https://github.com/lewismessthecode') },
-    'sep',
     { label: '&Programs', icon: 'programs', items: programs },
     { label: 'F&avorites', icon: 'folder', items: favorites },
     { label: '&Documents', icon: 'documents', items: documents },
@@ -87,9 +95,9 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
   useEffect(() => {
     const onDown = (event: PointerEvent) => {
       const target = event.target as Element
-      if (!target.closest('.start-menu, .menu, .start-btn')) onClose()
+      if (!target.closest('.start-menu, .menu, .start-btn')) close.current()
     }
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose()
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close.current()
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('keydown', onKey)
     ref.current?.querySelector<HTMLButtonElement>('.start-item')?.focus()
@@ -98,7 +106,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
       document.removeEventListener('keydown', onKey)
       window.clearTimeout(timer.current)
     }
-  }, [onClose])
+  }, [])
 
   const openSub = (index: number, el: HTMLElement) => {
     const r = el.getBoundingClientRect()
