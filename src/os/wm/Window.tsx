@@ -45,6 +45,8 @@ function applyGesture(g: Gesture, dx: number, dy: number, min: { w: number; h: n
 
 export const WINDOW_INTERACTIVE = 'button, input, select, textarea, a, [contenteditable], [data-no-drag]'
 
+const maximizedOrNull = (state: WinInstance['state']) => state === 'maximized'
+
 export default function Window({
   win,
   manifest,
@@ -67,6 +69,41 @@ export default function Window({
   const [outline, setOutline] = useState<Rect | null>(null)
   const [sysMenu, setSysMenu] = useState<{ x: number; y: number } | null>(null)
   const [shaking, setShaking] = useState(false)
+  // QQ-style edge docking: "tucked" = slid out of view, leaving a 4px sliver on the screen edge.
+  const [tucked, setTucked] = useState(false)
+  const hideTimer = useRef(0)
+  const dock = maximizedOrNull(win.state) ? null : win.dock
+
+  const scheduleTuck = (delay = 500) => {
+    window.clearTimeout(hideTimer.current)
+    hideTimer.current = window.setTimeout(() => {
+      const el = ref.current
+      const focused = document.activeElement
+      // Stay open while typing in it or while one of its menus is open.
+      if (el && focused && el.contains(focused) && /^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName)) return
+      if (document.querySelector('.menu')) return scheduleTuck(400)
+      setTucked(true)
+    }, delay)
+  }
+
+  useEffect(() => {
+    if (!dock) {
+      window.clearTimeout(hideTimer.current)
+      setTucked(false)
+      return
+    }
+    scheduleTuck(900)
+    // Touch / pen: tap elsewhere to tuck it away again.
+    const onDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) scheduleTuck(0)
+    }
+    document.addEventListener('pointerdown', onDown, true)
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true)
+      window.clearTimeout(hideTimer.current)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dock])
   const Component = appComponent(manifest)
   const chrome = manifest.chrome ?? 'win98'
   const maximized = win.state === 'maximized'
@@ -128,11 +165,12 @@ export default function Window({
   const titleHandlers = gestureHandlers('move')
 
   const rect = live ?? win.rect
+  const zIndex = dock ? z + 5000 : z
   const style: CSSProperties = maximized
-    ? { left: 0, top: 0, right: 0, bottom: 0, zIndex: z }
+    ? { left: 0, top: 0, right: 0, bottom: 0, zIndex }
     : manifest.autoSize
-      ? { left: rect.x, top: rect.y, zIndex: z }
-      : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: z }
+      ? { left: rect.x, top: rect.y, zIndex }
+      : { left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex }
 
   const systemMenu: MenuEntry[] = useMemo(
     () => [
@@ -157,6 +195,8 @@ export default function Window({
     active ? 'is-active' : '',
     maximized ? 'is-maximized' : '',
     shaking ? 'is-shaking' : '',
+    dock ? `is-docked dock-${dock}` : '',
+    dock && tucked && !live && !outline ? 'is-tucked' : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -173,6 +213,14 @@ export default function Window({
         aria-label={win.title}
         onPointerDownCapture={() => wm.focus(win.id)}
         onFocusCapture={() => wm.focus(win.id)}
+        onPointerEnter={() => {
+          if (!dock) return
+          window.clearTimeout(hideTimer.current)
+          setTucked(false)
+        }}
+        onPointerLeave={(event) => {
+          if (dock && event.pointerType === 'mouse' && !gesture.current) scheduleTuck()
+        }}
         {...(chrome === 'custom'
           ? {
               onPointerDown: (event: RPointerEvent<HTMLDivElement>) => {

@@ -82,6 +82,14 @@ html[data-boot] body { background: #000; }
 }
 .window.custom-chrome { padding: 0; box-shadow: none; background: transparent; }
 
+/* QQ-style edge docking: slide out of view leaving a 4px sliver that reveals the window on hover. */
+.window.is-docked { transition: transform 180ms ease-out; }
+.window.is-docked.is-tucked.dock-top { transform: translateY(calc(-100% + 4px)); }
+.window.is-docked.is-tucked.dock-left { transform: translateX(calc(-100% + 4px)); }
+.window.is-docked.is-tucked.dock-right { transform: translateX(calc(100% - 4px)); }
+.window.is-docked.is-tucked::after { content: ''; position: absolute; inset: -6px; }
+@media (prefers-reduced-motion: reduce) { .window.is-docked { transition: none; } }
+
 /* ─── Taskbar ─── */
 .taskbar {
   position: absolute;

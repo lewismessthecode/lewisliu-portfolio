@@ -20,7 +20,14 @@ export interface WinInstance {
   readonly props: Readonly<Record<string, unknown>>
   /** Incremented to make a window shake (QQ nudge). */
   shake: number
+  /** QQ-style edge docking: the window auto-hides into a sliver at this screen edge. */
+  dock: Dock
 }
+
+export type Dock = 'top' | 'left' | 'right' | null
+
+/** Distance (px) from a screen edge at which a dockable window snaps and docks. */
+export const DOCK_SNAP = 6
 
 export interface AppWindowSpec {
   readonly singleton?: boolean
@@ -34,6 +41,16 @@ export interface AppWindowSpec {
   readonly title: string
   /** Windows that should never auto-maximize on small screens (dialogs, QQ panels). */
   readonly keepSizeOnMobile?: boolean
+  /** Window can dock to the top/left/right screen edge and auto-hide (QQ main panel). */
+  readonly dockable?: boolean
+}
+
+/** Which edge (if any) a rect should dock to. */
+export function dockFor(rect: Rect, desk: { w: number; h: number }): Dock {
+  if (rect.y <= DOCK_SNAP) return 'top'
+  if (rect.x <= DOCK_SNAP) return 'left'
+  if (rect.x + rect.w >= desk.w - DOCK_SNAP) return 'right'
+  return null
 }
 
 export interface WmState {
@@ -194,6 +211,7 @@ export function createWm(
         restoreTo: maximize ? 'maximized' : 'normal',
         props: { ...options.props, key: options.key },
         shake: 0,
+        dock: null,
       }
       setState((s) => ({
         seq,
@@ -268,9 +286,17 @@ export function createWm(
       setState((s) => {
         const win = s.windows[id]
         if (!win) return s
-        const next = clampRect(rect, s.desk, getSpec(win.appId)?.minSize)
-        if (getSpec(win.appId)?.singleton) saveRect(win.appId, next)
-        return { windows: { ...s.windows, [id]: { ...win, rect: next } } }
+        const spec = getSpec(win.appId)
+        let next = clampRect(rect, s.desk, spec?.minSize)
+        let dock: Dock = null
+        if (spec?.dockable && s.desk.w > MOBILE_BREAKPOINT) {
+          dock = dockFor(next, s.desk)
+          if (dock === 'top') next = { ...next, y: 0 }
+          else if (dock === 'left') next = { ...next, x: 0 }
+          else if (dock === 'right') next = { ...next, x: s.desk.w - next.w }
+        }
+        if (spec?.singleton) saveRect(win.appId, next)
+        return { windows: { ...s.windows, [id]: { ...win, rect: next, dock } } }
       })
     },
 
