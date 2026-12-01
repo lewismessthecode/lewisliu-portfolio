@@ -32,6 +32,10 @@ interface OverlayEntry {
   /** Set on top-level Recycle Bin entries: where the item was deleted from, and when. */
   readonly origin?: string
   readonly deletedAt?: string
+  /** Overlay-backed program / shortcut (so user-made shortcuts can launch things). */
+  readonly app?: string
+  readonly props?: Record<string, unknown>
+  readonly icon?: string
 }
 
 /** Recycle Bin storage lives outside the visible tree: c:\recycled\<id>\<name>[\…]. */
@@ -137,7 +141,7 @@ export function createFs(root: FsDir, storage: Pick<Storage, 'getItem' | 'setIte
     if (!entry) return null
     return entry.type === 'dir'
       ? { type: 'dir', name: entry.name, children: [] }
-      : { type: 'file', name: entry.name, content: entry.content ?? '', modified: entry.modified }
+      : { type: 'file', name: entry.name, content: entry.content ?? '', modified: entry.modified, app: entry.app, props: entry.props, icon: entry.icon }
   }
 
   const fs = {
@@ -269,6 +273,72 @@ export function createFs(root: FsDir, storage: Pick<Storage, 'getItem' | 'setIte
       }
       persist(next)
       return target
+    },
+
+    /** Recursively copy a file or folder into `destDir`; returns the new path. */
+    copyInto(srcPath: string, destDir: string): string {
+      const node = fs.stat(srcPath)
+      if (!node) throw new Error('The system cannot find the file specified.')
+      if (!isWritable(destDir)) throw new Error('Access denied. The destination is read-only.')
+      const base = node.name
+      const dot = node.type === 'file' ? base.lastIndexOf('.') : -1
+      const stem = dot > 0 ? base.slice(0, dot) : base
+      const ext = dot > 0 ? base.slice(dot) : ''
+      let name = fs.uniqueName(destDir, `${stem} - 副本${ext}`)
+      if (!fs.exists(join(destDir, name))) name = fs.uniqueName(destDir, name)
+      const target = join(destDir, name)
+      const overlay = { ...store.getState().overlay }
+      const write = (from: string, to: string) => {
+        const n = fs.stat(from)
+        if (!n) return
+        if (n.type === 'dir') {
+          overlay[keyOf(to)] = { type: 'dir', name: basename(to), modified: new Date().toISOString() }
+          for (const child of fs.list(from)) write(join(from, child.name), join(to, child.name))
+        } else {
+          const key = keyOf(from)
+          const src = overlay[key]
+          overlay[keyOf(to)] = {
+            type: 'file',
+            name: basename(to),
+            content: n.content ?? '',
+            modified: new Date().toISOString(),
+            // Shortcuts and programs keep their target so the copy still works.
+            ...(src?.app ? { app: src.app, props: src.props, icon: src.icon } : {}),
+            ...(n.app && n.app !== 'explorer' ? { app: n.app, props: n.props, icon: n.icon } : {}),
+          }
+        }
+      }
+      write(srcPath, target)
+      persist(overlay)
+      return target
+    },
+
+    /** Create a .lnk in `destDir` that opens `target`. */
+    createShortcut(targetPath: string, destDir: string): string {
+      if (!isWritable(destDir)) throw new Error('Access denied. The desktop is read-only.')
+      const node = fs.stat(targetPath)
+      const label = node ? displayName(node) : basename(targetPath)
+      const name = fs.uniqueName(destDir, `${label} 的快捷方式.lnk`)
+      persist({
+        ...store.getState().overlay,
+        [keyOf(join(destDir, name))]: {
+          type: 'file',
+          name,
+          modified: new Date().toISOString(),
+          app: 'shortcut',
+          props: { target: targetPath },
+          icon: node ? (node.type === 'dir' ? 'folder' : node.icon) : 'file',
+        },
+      })
+      return join(destDir, name)
+    },
+
+    /** Write an arbitrary overlay file (used by "New Text Document", Paint, Notepad). */
+    writeEntry(path: string, entry: { app?: string; props?: Record<string, unknown>; icon?: string; content?: string }): void {
+      persist({
+        ...store.getState().overlay,
+        [keyOf(path)]: { type: 'file', name: basename(path), modified: new Date().toISOString(), content: entry.content ?? '', ...entry },
+      })
     },
 
     /** "New Folder", "New Folder (2)", … */

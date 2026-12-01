@@ -1,0 +1,25 @@
+.qz { display: flex; flex-direction: column; flex: 1; min-height: 0; background: #eef4fb; }
+.qz-scroll { flex: 1; min-height: 0; overflow: auto; }
+.qz-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: #fff; background: linear-gradient(90deg, #0a246a, #3a6ea5 60%, #86b8ea); border-bottom: 3px solid #a6caf0; }
+.qz-avatar { border: 2px solid #fff; border-radius: 3px; }
+.qz-title h1 { margin: 0 0 4px; font: 700 20px/1.2 'Microsoft YaHei', 'PingFang SC', Tahoma, sans-serif; text-shadow: 1px 1px 0 #0a246a; }
+.qz-title p { margin: 0; display: flex; align-items: center; gap: 6px; }
+.qz-title .qq-level img { filter: drop-shadow(1px 1px 0 #0a246a); }
+.qz-coins { margin-left: auto; padding: 4px 10px; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 3px; }
+.qz-coins b { font-size: 16px; }
+.qz-body { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; padding: 10px; }
+.qz-nav { display: flex; flex-direction: column; gap: 3px; }
+.qz-nav button { text-align: left; padding: 5px 8px; border: 1px solid #b8cfe8; background: #fff; font: inherit; }
+.qz-nav button.is-on { background: #d6e8fb; border-color: #5c8fca; font-weight: 700; }
+.qz-nav-title { margin: 8px 0 2px; color: #5a7fa8; font-size: 11px; }
+.qz-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.qz-card { background: #fff; border: 1px solid #c3d6ea; }
+.qz-card h2 { margin: 0; padding: 6px 10px; font-size: 12px; color: #0a246a; background: #e1eefb; border-bottom: 1px solid #c3d6ea; }
+.qz-feed, .qz-guest { list-style: none; margin: 0; padding: 8px 10px; display: flex; flex-direction: column; gap: 10px; }
+.qz-feed li p, .qz-guest li p { margin: 2px 0 0; color: #333; }
+.qz-date { margin-left: 6px; color: #8aa3bd; font-size: 11px; }
+.qz-visitors { list-style: none; margin: 0; padding: 8px 10px; display: flex; flex-wrap: wrap; gap: 10px; }
+.qz-visitors li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; width: 64px; text-align: center; }
+.qz-guest-form { display: flex; gap: 6px; padding: 8px 10px 0; }
+.qz-guest-form textarea { flex: 1; resize: vertical; }
+@media (max-width: 640px) { .qz-body { grid-template-columns: 1fr; } }

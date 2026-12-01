@@ -53,3 +53,7 @@
 .ex-col { padding: 0 6px; white-space: nowrap; overflow: hidden; }
 .view-details .ex-col:first-of-type { text-align: right; }
 @media (max-width: 640px) { .ex-webview { display: none; } .ex-tool > span { display: none; } .ex-tool { min-width: 26px; } }
+.ex-rename { width: 100%; min-width: 0; height: 18px; min-height: 0 !important; padding: 0 2px !important; }
+.ex-folders { flex: none; width: 150px; display: flex; flex-direction: column; padding: 4px 2px; border-right: 1px solid #c3d6ea; overflow: auto; background: #fff; }
+.ex-folders button { display: flex; align-items: center; gap: 4px; border: 0; background: none; padding: 2px 4px; text-align: left; font: inherit; }
+.ex-folders button.is-on { background: var(--select); color: var(--select-text); }

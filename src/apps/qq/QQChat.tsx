@@ -3,6 +3,7 @@ import { useStore } from 'zustand'
 import { QQ_BUDDIES, type QQBuddyId, type QQMessageFontStyle } from '../../lib/qq-bot'
 import { useOs, type AppProps } from '../../os/kernel'
 import { emoticonSrc, EMOTICONS, renderMessage } from './emoticons'
+import { LevelRow } from './LevelRow'
 import { clearHistory, markRead, qqStore, sendMessage, sendNudge } from './store'
 import './qq.css'
 
@@ -78,6 +79,9 @@ export default function QQChat({ win, active }: AppProps) {
         <img className="qq-im-face" src={buddy.avatar} width={36} height={36} alt="" />
         <div data-drag>
           <b>{buddy.name}</b> <span className="qq-im-num">({buddy.qqNumber})</span>
+          <div className="qq-im-level">
+            <LevelRow activeDays={buddy.activeDays} />
+          </div>
           <div className="qq-im-sig">{typing ? <em>对方正在输入…</em> : renderMessage(buddy.signature)}</div>
         </div>
       </div>
@@ -165,7 +169,7 @@ export default function QQChat({ win, active }: AppProps) {
           {panel === 'emo' && (
             <div className="qq-emo-grid" role="listbox" aria-label="表情">
               {EMOTICONS.map((code) => (
-                <button key={code} type="button" title={code} onClick={() => insertEmo(code)}>
+                <button key={code} type="button" title={code} aria-label={code} onClick={() => insertEmo(`/${code}`)}>
                   <img src={emoticonSrc(code)} width={24} height={24} alt={code} />
                 </button>
               ))}

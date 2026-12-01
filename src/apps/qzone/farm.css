@@ -1,0 +1,39 @@
+.farm, .park { display: flex; flex-direction: column; background: #bfe38a; }
+.farm-bar, .park-bar { display: flex; gap: 14px; align-items: center; padding: 5px 10px; background: linear-gradient(#e9f7cf, #c8e79a); border-bottom: 1px solid #7aa84a; color: #2d4a12; font-weight: 700; }
+.farm-coins { font-size: 14px; }
+.farm-field {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  padding: 10px;
+  background:
+    repeating-linear-gradient(90deg, rgba(90, 60, 30, 0.12) 0 2px, transparent 2px 26px),
+    linear-gradient(#8a5a32, #6b4222);
+}
+.farm-plot {
+  position: relative;
+  aspect-ratio: 1;
+  border: 2px solid #4d2f16;
+  border-radius: 4px;
+  background: linear-gradient(#7a4d2b, #5a3518);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12);
+  padding: 2px;
+  overflow: hidden;
+}
+.farm-plot.is-ripe { box-shadow: 0 0 0 2px #ffe066, inset 0 2px 0 rgba(255, 255, 255, 0.2); }
+.farm-crop { width: 100%; height: 100%; }
+.farm-sprout--empty { display: block; width: 100%; height: 100%; background: radial-gradient(circle at 50% 70%, rgba(0, 0, 0, 0.25), transparent 60%); }
+.farm-growth { position: absolute; left: 0; bottom: 0; width: 3px; background: #7fe07f; }
+.farm-actions { display: flex; gap: 6px; align-items: center; padding: 8px 10px; background: linear-gradient(#e9f7cf, #c8e79a); border-top: 1px solid #7aa84a; flex-wrap: wrap; }
+.farm-msg { color: #2d4a12; }
+.park { background: #dfe8f2; }
+.park-bar { background: linear-gradient(#eef3f9, #cddcec); border-color: #93a9c0; color: #1d3348; }
+.park-lots { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; padding: 10px; }
+.park-lot { background: repeating-linear-gradient(45deg, #b9c4d1 0 10px, #adb9c8 10px 20px); border: 1px solid #7d8b9a; border-radius: 3px; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.park-owner { margin: 0; font-size: 11px; color: #24384c; }
+.park-slot { min-height: 44px; border: 2px dashed #6d7b8a; border-radius: 3px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.35); }
+.park-empty { color: #5a6a7a; font-size: 11px; }
+.park-car-btn { border: 0; background: none; padding: 0; }
+.park-car { width: 72px; height: 36px; }
+.park-info { margin: 0; font-size: 11px; color: #24384c; }
+.park-lot select { width: 100%; }

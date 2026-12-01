@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useStore } from 'zustand'
 import { QQ_BUDDIES, type QQBuddy } from '../../lib/qq-bot'
 import { useOs, type AppProps } from '../../os/kernel'
 import { Menu, type MenuEntry } from '../../os/ui/Menu'
 import { renderMessage } from './emoticons'
-import { logout, qqStore, setStatus, STATUS_LABEL, type QQStatus } from './store'
+import { LevelRow } from './LevelRow'
+import ProfileCard from './ProfileCard'
+import { logout, qqStore, saveProfile, setStatus, STATUS_LABEL, type QQStatus, MY_QQ } from './store'
 import './qq.css'
 
 const STATUS_OF: Record<QQBuddy['status'], 'online' | 'away' | 'busy' | 'qme'> = { 在线: 'online', Q我吧: 'qme', 离开: 'away', 忙碌: 'busy', 群聊: 'online' }
@@ -36,6 +38,22 @@ export default function QQPanel({ win }: AppProps) {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuEntry[] } | null>(null)
+  const [editingSig, setEditingSig] = useState(false)
+  const [sigDraft, setSigDraft] = useState('')
+  const [card, setCard] = useState<{ id: string; x: number; y: number } | null>(null)
+  const hoverTimer = useRef(0)
+
+  const openCard = (id: string, el: HTMLElement) => {
+    window.clearTimeout(hoverTimer.current)
+    hoverTimer.current = window.setTimeout(() => {
+      const r = el.getBoundingClientRect()
+      setCard({ id, x: r.left - 250, y: r.top })
+    }, 500)
+  }
+  const closeCard = () => {
+    window.clearTimeout(hoverTimer.current)
+    setCard(null)
+  }
 
   const chat = (id: QQBuddy['id']) => os.launch('qqchat', { key: id, props: { buddy: id } })
   const needle = query.trim().toLowerCase()
@@ -91,7 +109,11 @@ export default function QQPanel({ win }: AppProps) {
           setMenu({ x: e.clientX, y: e.clientY, items: [{ label: '发送即时消息', bold: true, onSelect: () => chat(b.id) }, { label: '查看资料', onSelect: () => void os.msgBox({ title: `${b.name} 的资料`, icon: 'info', text: `昵称：${b.name}\nQQ号码：${b.qqNumber}\n状态：${b.statusLabel}\n签名：${b.signature}` }) }, 'sep', { label: '移动联系人至黑名单', disabled: true }] })
         }}
       >
-        <span className={`qq-avatar st-${st}`}>
+        <span
+          className={`qq-avatar st-${st}`}
+          onPointerEnter={(e) => openCard(b.id, e.currentTarget)}
+          onPointerLeave={closeCard}
+        >
           <img src={b.avatar} width={40} height={40} alt="" />
         </span>
         <span className="qq-buddy-text">
@@ -102,6 +124,9 @@ export default function QQPanel({ win }: AppProps) {
             {st === 'qme' && <em> [Q我吧]</em>}
           </span>
           <span className="qq-buddy-sig">{renderMessage(b.signature)}</span>
+        </span>
+        <span className="qq-buddy-level">
+          <LevelRow activeDays={b.activeDays} showNumber={false} />
         </span>
       </li>
     )
@@ -127,7 +152,11 @@ export default function QQPanel({ win }: AppProps) {
         <button type="button" className="qq-cap qq-cap-close" aria-label="关闭" onClick={() => os.wm.minimize(win.id)} />
       </div>
       <div className="qq-header" data-drag>
-        <span className={`qq-me-avatar st-${qq.status}`}>
+        <span
+          className={`qq-me-avatar st-${qq.status}`}
+          onPointerEnter={(e) => openCard('me', e.currentTarget)}
+          onPointerLeave={closeCard}
+        >
           <img src="/qq/img/avatar/50.png" width={34} height={34} alt="" />
         </span>
         <div className="qq-me" data-drag>
@@ -136,11 +165,45 @@ export default function QQPanel({ win }: AppProps) {
             <span className={`qq-dot st-${qq.status}`} />
             <span className="qq-me-status">({STATUS_LABEL[qq.status]})</span> ▾
           </button>
-          <span className="qq-me-sig" title={qq.signature}>
-            {qq.signature}
+          <span className="qq-me-level">
+            <LevelRow activeDays={MY_QQ.activeDays} showNumber={false} />
           </span>
+          {editingSig ? (
+            <input
+              className="qq-me-sig-input"
+              autoFocus
+              value={sigDraft}
+              maxLength={40}
+              aria-label="个性签名"
+              onChange={(e) => setSigDraft(e.target.value)}
+              onBlur={() => {
+                saveProfile({ signature: sigDraft.trim() || MY_QQ.signature })
+                setEditingSig(false)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur()
+                if (e.key === 'Escape') setEditingSig(false)
+              }}
+              onPointerDown={(e) => e.stopPropagation()}
+            />
+          ) : (
+            <span
+              className="qq-me-sig"
+              title="点击修改个性签名"
+              onDoubleClick={() => {
+                setSigDraft(qq.signature)
+                setEditingSig(true)
+              }}
+              onClick={() => {
+                setSigDraft(qq.signature)
+                setEditingSig(true)
+              }}
+            >
+              {renderMessage(qq.signature)}
+            </span>
+          )}
           <span className="qq-me-tools">
-            <img src="/qq/img/QQHome.png" width={16} height={16} alt="QQ空间" title="QQ空间" onClick={() => os.launch('iexplore', { props: { url: 'lewis://home', nonce: Date.now() } })} />
+            <img src="/qq/img/QQHome.png" width={16} height={16} alt="QQ空间" title="QQ空间" onClick={() => os.launch('qzone')} />
             <img src="/qq/img/MailButton.png" width={16} height={16} alt="邮箱" title="QQ邮箱" onClick={() => window.open('mailto:lewis.o.liu@gmail.com')} />
             <img src="/qq/img/ColorButton_Normal.png" width={16} height={16} alt="换肤" title="更改外观" onClick={() => os.launch('display')} />
           </span>
@@ -191,6 +254,7 @@ export default function QQPanel({ win }: AppProps) {
           </button>
         </div>
       </div>
+      {card && <ProfileCard id={card.id} x={card.x} y={card.y} onEnter={() => window.clearTimeout(hoverTimer.current)} onLeave={closeCard} onOpenChat={(id) => { setCard(null); chat(id) }} />}
       {menu && <Menu items={menu.items} x={menu.x} y={menu.y} onClose={() => setMenu(null)} />}
     </div>
   )

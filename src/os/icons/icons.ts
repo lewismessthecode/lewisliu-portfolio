@@ -569,6 +569,24 @@ const win2k = {
     p.circle(19, 14, 1.6, '#ffffff')
     p.rect(13, 20, 6, 1, '#500000')
   },
+  car(p) {
+    p.rect(3, 15, 26, 9, { fill: '#d02020', outline: '#400000', hi: '#ff8080' })
+    p.poly([[8, 15], [12, 8], [22, 8], [26, 15]], { fill: '#d02020', outline: '#400000' })
+    p.rect(12, 10, 8, 4, { fill: '#bfe6ff', outline: '#204060' })
+    p.circle(9, 25, 3.4, '#202020')
+    p.circle(23, 25, 3.4, '#202020')
+    p.circle(9, 25, 1.3, '#c0c0c0')
+    p.circle(23, 25, 1.3, '#c0c0c0')
+  },
+  farm(p) {
+    p.rect(1, 20, 30, 10, { fill: p.vgrad(20, 30, '#8a5a32', '#5a3518'), outline: '#3a2010' })
+    p.line(16, 22, 16, 8, '#2f8a2f')
+    p.line(16, 22, 16, 8, '#2f8a2f')
+    p.circle(9, 12, 5, { fill: '#4cb04c', outline: '#1f5a1f' })
+    p.circle(23, 11, 5, { fill: '#4cb04c', outline: '#1f5a1f' })
+    p.circle(16, 7, 5, { fill: '#ffd23a', outline: '#8a6400' })
+    p.rect(2, 28, 29, 1, '#3a2010')
+  },
 } satisfies Record<string, Draw>
 
 const allIcons: Record<string, Draw> = { ...icons, ...win2k }
