@@ -50,7 +50,7 @@
 .qq-btn:hover { background: linear-gradient(#ffffff, #eaf5ff 50%, #d3e9ff 51%, #f0f8ff); border-color: #2a5a8f; }
 .qq-btn:active { background: linear-gradient(#c4dffa, #e3f0fd); }
 .qq-btn-primary { font-weight: 700; }
-.qq-btn.qq-small { min-width: 0; height: 20px; padding: 0 6px; }
+.qq-btn.qq-small { min-width: 0; height: 20px; padding: 0 4px; flex: none; white-space: nowrap; }
 .qq-link { color: #0b4fa0; text-decoration: none; background: none; border: 0; padding: 0; font: inherit; cursor: pointer; }
 .qq-link:hover { text-decoration: underline; }
 .qq-flex { flex: 1; }
@@ -185,7 +185,10 @@
 .qq-im-max:hover { background-image: url('/qq/img/im/IMMaxButton_Hover.png'); }
 .qq-im-close { width: 17px; background-image: url('/qq/img/im/IMCloseButton_Normal.png'); background-size: 17px 16px; }
 .qq-im-close:hover { background-image: url('/qq/img/im/IMCloseButton_Hover.png'); }
-.qq-im-info { flex: none; display: flex; gap: 6px; align-items: center; height: 44px; padding: 3px 8px; background: linear-gradient(#f4f9ff, #d6e8fc); border-bottom: 1px solid #9cc0e8; }
+.qq-im-info { flex: none; display: flex; gap: 8px; align-items: center; height: 22px; padding: 0 8px; background: transparent; color: #0b2f5c; min-width: 0; }
+.qq-im-tabs { flex: none; display: flex; gap: 2px; padding: 0 6px; height: 20px; align-items: flex-end; }
+.qq-im-tabs span { padding: 1px 10px; font-size: 12px; color: #2c5585; border-radius: 3px 3px 0 0; cursor: default; }
+.qq-im-tabs span.is-on { background: #fff; color: #0b2f5c; border: 1px solid #9cc0e8; border-bottom: 0; }
 .qq-im-face { border: 1px solid #9cc0e8; image-rendering: auto; }
 .qq-im-num { color: #555; }
 .qq-im-sig { color: #4a6b93; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -225,7 +228,7 @@
 
 /* ─── Levels, signature editing, profile card (QQ2008) ─── */
 .qq-level { display: inline-flex; align-items: center; gap: 0; }
-.qq-level img { width: 16px; height: 16px; margin-right: -3px; image-rendering: auto; }
+.qq-level img { width: 14px; height: 14px; margin-right: 1px; image-rendering: auto; vertical-align: middle; }
 .qq-level em { margin-left: 6px; font-style: normal; color: #0b4fa0; font-size: 11px; }
 .qq-me-level { display: flex; padding-left: 2px; height: 16px; }
 .qq-me-sig { cursor: text; }

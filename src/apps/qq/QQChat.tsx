@@ -3,7 +3,6 @@ import { useStore } from 'zustand'
 import { QQ_BUDDIES, type QQBuddyId, type QQMessageFontStyle } from '../../lib/qq-bot'
 import { useOs, type AppProps } from '../../os/kernel'
 import { emoticonSrc, EMOTICONS, renderMessage } from './emoticons'
-import { LevelRow } from './LevelRow'
 import { clearHistory, markRead, qqStore, sendMessage, sendNudge } from './store'
 import './qq.css'
 
@@ -76,14 +75,15 @@ export default function QQChat({ win, active }: AppProps) {
         <button type="button" className="qq-cap qq-im-close" aria-label="关闭" onClick={() => os.wm.close(win.id)} />
       </div>
       <div className="qq-im-info" data-drag>
-        <img className="qq-im-face" src={buddy.avatar} width={36} height={36} alt="" />
-        <div data-drag>
-          <b>{buddy.name}</b> <span className="qq-im-num">({buddy.qqNumber})</span>
-          <div className="qq-im-level">
-            <LevelRow activeDays={buddy.activeDays} />
-          </div>
-          <div className="qq-im-sig">{typing ? <em>对方正在输入…</em> : renderMessage(buddy.signature)}</div>
-        </div>
+        <b>{buddy.name}</b>
+        <span className="qq-im-sig">{typing ? <em>对方正在输入…</em> : renderMessage(buddy.signature)}</span>
+      </div>
+      <div className="qq-im-tabs" role="tablist" aria-label="聊天窗口">
+        {['聊天', '娱乐', '应用', '工具'].map((t, i) => (
+          <span key={t} role="tab" aria-selected={i === 0} className={i === 0 ? 'is-on' : undefined}>
+            {t}
+          </span>
+        ))}
       </div>
       <div className="qq-im-bigbar">
         {BIG_TOOLS.map((t) => (

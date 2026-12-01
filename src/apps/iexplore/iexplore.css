@@ -60,3 +60,23 @@
 .ie-gh-repos li { margin-bottom: 6px; }
 .ie-md h2:first-child { margin-top: 0; }
 @media (max-width: 640px) { .ie-btn > span, .ie-links { display: none; } .ie-btn { min-width: 26px; } .ie-doc { padding: 10px 12px 20px; } .ie-gh-banner { margin: -10px -12px 10px; } }
+
+/* Lewis Search (Google-circa-2000 style start page) */
+.gg { min-height: 100%; background: #fff; font: 13px/1.5 Arial, sans-serif; display: flex; flex-direction: column; }
+.gg-top { display: flex; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid #ddd; font-size: 11px; color: #444; }
+.gg-form { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 54px 0 0; }
+.gg-logo { font: 700 46px/1 'Times New Roman', Georgia, serif; color: #0000cc; letter-spacing: -2px; }
+.gg-logo b:nth-child(1) { color: #0000cc; }
+.gg-logo b:nth-child(2) { color: #cc0000; }
+.gg-logo b:nth-child(3) { color: #e8a000; }
+.gg-logo b:nth-child(4) { color: #0000cc; }
+.gg-logo b:nth-child(5) { color: #008000; }
+.gg-logo i { font: italic 14px Georgia, serif; color: #666; letter-spacing: 0; margin-left: 8px; }
+.gg-box { display: flex; width: min(540px, 80%); border: 1px solid #7f9db9; }
+.gg-box input { flex: 1; border: 0 !important; box-shadow: none !important; min-height: 26px; font-size: 15px; }
+.gg-box button { width: 34px; border: 0; background: #eee; border-left: 1px solid #ccc; }
+.gg-buttons { display: flex; gap: 8px; }
+.gg-buttons button { padding: 3px 10px; border: 1px solid #999; background: #f4f4f4; font: inherit; }
+.gg-local { margin: 30px auto 0; width: min(540px, 80%); font-size: 12px; }
+.gg-local ul { padding-left: 18px; }
+.gg-foot { margin-top: auto; display: flex; justify-content: space-between; padding: 8px 10px; border-top: 1px solid #ddd; font-size: 11px; color: #666; }

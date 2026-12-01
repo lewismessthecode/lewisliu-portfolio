@@ -7,6 +7,8 @@ import { useOs, type AppProps } from '../../os/kernel'
 import { MenuBar } from '../../os/ui/Menu'
 import { Markdown } from '../../os/ui/Markdown'
 import GitHubPage from './GitHubPage'
+import GoogleHome from './GoogleHome'
+import { useSettings } from '../../os/kernel'
 import './iexplore.css'
 
 const HOME = 'lewis://home'
@@ -45,7 +47,7 @@ function normalizeInput(raw: string): string {
 
 export default function IExplore({ win, active }: AppProps) {
   const os = useOs()
-  const start = typeof win.props.url === 'string' ? win.props.url : HOME
+  const start = typeof win.props.url === 'string' ? win.props.url : os.settings.getState().homePage || HOME
   const [history, setHistory] = useState<string[]>([start])
   const [at, setAt] = useState(0)
   const [address, setAddress] = useState(displayUrl(start))
@@ -54,6 +56,7 @@ export default function IExplore({ win, active }: AppProps) {
   const [status, setStatus] = useState('Done')
   const contentRef = useRef<HTMLDivElement>(null)
   const url = history[at]
+  const homePage = useSettings((s) => s.homePage)
 
   const navigate = (next: string) => {
     if (next === url) {
@@ -118,6 +121,7 @@ export default function IExplore({ win, active }: AppProps) {
 
   let page: ReactNode
   if (url === HOME) page = <div className="ie-home">{os.portfolio}</div>
+  else if (url === 'lewis://google') page = <GoogleHome />
   else if (url.startsWith('lewis://projects/')) page = <ProjectPage slug={url.slice(17)} onNavigate={navigate} />
   else if (url.startsWith('lewis://search')) page = <SearchPage query={new URLSearchParams(url.split('?')[1] ?? '').get('q') ?? ''} />
   else if (parseGitHubUrl(url)) page = <GitHubPage url={url} />
@@ -140,7 +144,7 @@ export default function IExplore({ win, active }: AppProps) {
               ...os.data.projects.slice(0, 8).map((p) => ({ label: p.title, icon: 'globe', onSelect: () => navigate(`lewis://projects/${projectSlug(p.title)}`) })),
             ],
           },
-          { label: '&Tools', items: [{ label: 'Internet &Options...', onSelect: () => os.launch('display') }] },
+          { label: '&Tools', items: [{ label: 'Internet &选项...', onSelect: () => os.launch('ieoptions') }, { label: 'Lewis Search 首页', onSelect: () => navigate('lewis://google') }] },
           { label: '&Help', items: [{ label: '&About Internet Explorer', onSelect: () => void os.msgBox({ title: 'About Internet Explorer', icon: 'info', text: 'Lewis98 Internet Explorer\nVersion 5.00.2614.3500\n\nCipher Strength: 128-bit\nProduct ID: LEWIS-1998-0815' }) }] },
         ]}
       />
@@ -150,7 +154,7 @@ export default function IExplore({ win, active }: AppProps) {
         <IeBtn icon="forward" label="Forward" disabled={at >= history.length - 1} onClick={() => setAt(at + 1)} />
         <IeBtn icon="stop" label="Stop" disabled={!loading} onClick={() => setLoading(false)} />
         <IeBtn icon="refresh" label="Refresh" onClick={() => setReload((r) => r + 1)} />
-        <IeBtn icon="home" label="Home" onClick={() => navigate(HOME)} />
+        <IeBtn icon="home" label="Home" onClick={() => navigate(homePage)} />
         <div className="toolbar-sep" />
         <IeBtn icon="search" label="Search" onClick={() => navigate('lewis://search')} />
         <IeBtn icon="favorites" label="Favorites" onClick={() => navigate(HOME)} />

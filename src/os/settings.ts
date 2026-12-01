@@ -17,6 +17,8 @@ export interface Settings {
   prank: boolean
   /** Visits seen so far; used so the prank fires occasionally, not on every visit. */
   prankVisits: number
+  /** Internet Explorer's home page (the Home button and new windows). */
+  homePage: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -34,6 +36,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clock24: false,
   prank: true,
   prankVisits: 0,
+  homePage: 'lewis://google',
 }
 
 const KEY = 'l98.settings'
