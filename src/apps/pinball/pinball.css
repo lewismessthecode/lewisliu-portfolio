@@ -1,20 +1,22 @@
 .pinball { display: flex; flex-direction: column; }
 .pb-body { display: flex; gap: 6px; padding: 6px; }
-.pb-table { position: relative; padding: 2px; background: #000; line-height: 0; }
+.pb-table { position: relative; padding: 2px; background: #000; line-height: 0; perspective: 1100px; perspective-origin: 50% 0%; overflow: hidden; }
+/* The flat rendered table is tilted away from the player for a cabinet-like 3D view. */
 .pb-table canvas {
   display: block;
-  width: 400px;
   height: 600px;
   max-height: calc(100dvh - 150px);
   width: auto;
   aspect-ratio: 2 / 3;
-  image-rendering: pixelated;
   touch-action: none;
   cursor: none;
+  transform: rotateX(14deg) scale(1.02);
+  transform-origin: 50% 100%;
+  background: #000;
 }
 .pb-paused { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font: 16px var(--font-pixel); background: rgba(0,0,0,.5); line-height: 1; }
 .pb-panel { width: 150px; display: flex; flex-direction: column; gap: 8px; }
-.pb-logo { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; background: linear-gradient(#000080, #1084d0); color: #fff; box-shadow: var(--bevel-field); }
+.pb-logo { display: flex; flex-direction: column; align-items: center; padding: 10px 4px; background: radial-gradient(ellipse at 50% 0%, #3a6ea5, #0a246a 70%, #000 100%); color: #fff; box-shadow: var(--bevel-field); }
 .pb-logo b { font: italic 700 24px/1 'Times New Roman', serif; color: #ffd200; text-shadow: 2px 2px #000; -webkit-font-smoothing: antialiased; }
 .pb-logo span { letter-spacing: 4px; font-size: 11px; }
 .pb-display { background: #000; color: #ff7a00; padding: 6px; box-shadow: var(--bevel-field); display: flex; flex-direction: column; gap: 4px; }
