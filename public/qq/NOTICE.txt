@@ -7,3 +7,5 @@ BackgroundTitleLeft.png, whose baked-in "QQ 2006" caption is masked in CSS (the 
 drawn as text instead). Emoticons are original pixel art (src/apps/qq/emoticons.ts).
 
 Level icons (img/level/*): BkHumor/qqLevel.js. Desktop pet sprite sheet (pet/): chenboos5/QQpet-codex.
+
+The 16 px and 32 px desktop penguins are transparent resizes of img/qq-classic.png.

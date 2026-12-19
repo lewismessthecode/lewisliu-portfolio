@@ -183,6 +183,7 @@ export default function QQChat({ win, active }: AppProps) {
             style={{ fontSize: font.fontSize, fontWeight: font.bold ? 700 : 400, color: font.color }}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return
               if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || !e.shiftKey)) {
                 e.preventDefault()
                 send()

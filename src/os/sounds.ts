@@ -26,7 +26,7 @@ function audio(volume: number): { ctx: AudioContext; out: GainNode } | null {
     master = ctx.createGain()
     master.connect(ctx.destination)
   }
-  if (ctx.state === 'suspended') void ctx.resume()
+  if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined)
   master!.gain.value = volume
   return { ctx, out: master! }
 }
@@ -192,12 +192,12 @@ function bell(c: AudioContext, dest: AudioNode, f: number, t0: number, dur: numb
 
 const n = (semi: number) => 261.63 * 2 ** (semi / 12) // semitones from C4
 
-function theme(kind: 'startup' | 'shutdown' | 'logoff', volume: number): boolean {
+function theme(kind: 'startup' | 'shutdown' | 'logoff', volume: number, delay = 0): boolean {
   const a = audio(volume)
   if (!a) return false
   const c = a.ctx
   const out = bus(c, a.out)
-  const t = c.currentTime + 0.05
+  const t = c.currentTime + 0.05 + delay
   if (kind === 'startup') {
     // Pad: Cmaj9 → Fmaj7(add9)/C → Cmaj9 colour; bells rise through a C lydian arpeggio.
     // ~2.5s: pad swell, quick rising bell arpeggio, a held top note that rings into the desktop.
@@ -258,4 +258,50 @@ export async function playStartup(volume: number): Promise<'played' | 'blocked'>
   }
   theme('startup', volume)
   return 'played'
+}
+
+
+/** Schedule on the click/key gesture so Web Audio is already unlocked when the desktop appears. */
+export function scheduleEntryChime(volume: number, delay: number, sample?: string) {
+  const synthesized = () => {
+    try { theme('startup', volume, delay) } catch { /* sound is optional */ }
+  }
+  if (!sample) {
+    synthesized()
+    return
+  }
+  // A supplied recording is played directly inside the activation event, including on mobile.
+  const player = new Audio(sample)
+  player.volume = Math.min(1, Math.max(0, volume))
+  void player.play().catch(synthesized)
+}
+
+let switchNoise: AudioBuffer | undefined
+export function playPhysicalClick(kind: 'key' | 'mouse' | 'power', volume: number) {
+  try {
+    const a = audio(volume)
+    if (!a) return
+    const { ctx: c, out } = a
+    switchNoise ??= c.createBuffer(1, Math.round(c.sampleRate * .07), c.sampleRate)
+    const data = switchNoise.getChannelData(0)
+    if (data[0] === 0) for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1)
+    const mouse = kind === 'mouse'
+    const low = kind === 'power'
+    for (const [offset, amplitude] of [[0, 1], [mouse ? .058 : .032, .44]]) {
+      const t = c.currentTime + offset
+      const source = c.createBufferSource()
+      const filter = c.createBiquadFilter()
+      const gain = c.createGain()
+      source.buffer = switchNoise
+      filter.type = 'bandpass'
+      filter.frequency.value = mouse ? 3000 : low ? 730 : 1350 + Math.random() * 420
+      filter.Q.value = mouse ? 1.2 : .58
+      gain.gain.setValueAtTime(.001, t)
+      gain.gain.linearRampToValueAtTime(amplitude * (mouse ? .20 : .33), t + .002)
+      gain.gain.exponentialRampToValueAtTime(.001, t + (mouse ? .018 : .04))
+      source.connect(filter).connect(gain).connect(out)
+      source.start(t)
+      source.stop(t + .065)
+    }
+  } catch { /* sound is optional */ }
 }

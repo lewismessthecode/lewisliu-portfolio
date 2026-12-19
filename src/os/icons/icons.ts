@@ -610,7 +610,7 @@ const allIcons: Record<string, Draw> = { ...icons, ...win2k }
 export type IconName = keyof typeof icons | keyof typeof win2k
 
 const IMAGE_ICONS: Record<string, { 16: string; 32: string }> = {
-  qq: { 16: '/qq/img/qq.png', 32: '/qq/img/qq.png' },
+  qq: { 16: '/qq/img/qq-desktop-16.png', 32: '/qq/img/qq-desktop-32.png' },
 }
 
 const cache = new Map<string, string>()

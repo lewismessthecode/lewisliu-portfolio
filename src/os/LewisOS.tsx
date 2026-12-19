@@ -6,6 +6,7 @@ import type { QQBuddyId } from '../lib/qq-bot'
 import type { SiteData } from '../lib/site-types'
 import type { Track } from '../lib/ttplayer-tracks'
 import { useTTPlayerEngine } from '../lib/use-ttplayer-engine'
+import RetroPc from './entry/RetroPc'
 import { createFs, parentOf, type FsNode } from './fs/fs'
 import { buildTree } from './fs/tree'
 import { gridToDataUri } from './icons/pixel'
@@ -27,11 +28,15 @@ const HOME_RECT = { x: 168, y: 12, w: 820, h: 600 }
 
 export default function LewisOS({
   data,
+  showPc = false,
+  startupFile,
   tracks,
   resumePages,
   children,
 }: {
   readonly data: SiteData
+  readonly showPc?: boolean
+  readonly startupFile?: string
   readonly tracks: readonly Track[]
   readonly resumePages: { readonly en: string; readonly zh: string }
   readonly children?: ReactNode
@@ -45,7 +50,9 @@ export default function LewisOS({
     return { wm, fs, settings }
   })
   const settings = useStore(kernel.settings)
-  const [phase, setPhase] = useState<PowerPhase>('on')
+  const [phase, setPhase] = useState<PowerPhase | 'entry'>(showPc ? 'entry' : 'on')
+  const enterDesktop = useCallback(() => setPhase('on'), [])
+  const readEntryAudio = useCallback(() => kernel.settings.getState(), [kernel])
   const [saver, setSaver] = useState(false)
   const [prank, setPrank] = useState(false)
   const deskRef = useRef<HTMLDivElement>(null)
@@ -145,9 +152,9 @@ export default function LewisOS({
     const st = kernel.settings.getState()
     kernel.settings.setState({ prankVisits: (st.prankVisits ?? 0) + 1 })
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (!booted && !reduced) setPhase('splash')
+    if (!showPc && !booted && !reduced) setPhase('splash')
     document.documentElement.removeAttribute('data-boot')
-  }, [])
+  }, [kernel, showPc])
 
   useEffect(() => {
     if (phase !== 'on') return
@@ -233,7 +240,7 @@ export default function LewisOS({
   // Keyboard: Alt+F4 closes the active window.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.altKey && event.key === 'F4') {
+      if (phase === 'on' && event.altKey && event.key === 'F4') {
         event.preventDefault()
         const active = kernel.wm.getState().active
         if (active && runCloseGuard(active)) kernel.wm.close(active)
@@ -242,7 +249,7 @@ export default function LewisOS({
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [kernel])
+  }, [kernel, phase])
 
   const schemeVars = SCHEMES[settings.scheme]?.vars ?? {}
   const pattern = PATTERNS[settings.pattern]
@@ -275,13 +282,16 @@ export default function LewisOS({
       <PlayerContext.Provider value={player}>
         <div className="l98" style={schemeVars as CSSProperties}>
           {audioNodes}
-          <div className="desk" ref={deskRef} style={deskStyle} data-wallpaper={settings.wallpaper} data-mode={settings.wallpaperMode}>
-            {settings.wallpaper !== 'none' && <div className={`wallpaper wp-${settings.wallpaper}`} aria-hidden="true" />}
-            <DesktopIcons height={deskHeight} />
-            <WindowLayer desk={desk} />
-            {settings.pet && <Pet />}
+          <div style={{ display: 'contents' }} inert={phase === 'entry'}>
+            <div className="desk" ref={deskRef} style={deskStyle} data-wallpaper={settings.wallpaper} data-mode={settings.wallpaperMode}>
+              {settings.wallpaper !== 'none' && <div className={`wallpaper wp-${settings.wallpaper}`} aria-hidden="true" />}
+              <DesktopIcons height={deskHeight} />
+              <WindowLayer desk={desk} />
+              {settings.pet && <Pet />}
+            </div>
+            <Taskbar />
           </div>
-          <Taskbar />
+          {phase === 'entry' && <RetroPc onEnter={enterDesktop} getAudio={readEntryAudio} startupFile={startupFile} />}
           {phase === 'splash' && (
             <Splash onDone={() => setPhase('on')} />
           )}

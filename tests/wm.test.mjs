@@ -152,3 +152,24 @@ test('Show Desktop minimizes everything, then restores the same windows in z-ord
   assert.equal(wm.getState().windows[c].state, 'minimized', 'windows minimized before stay minimized')
   assert.equal(wm.getState().active, a, 'previously top window is on top again')
 })
+
+test('a desktop QQ-style panel can start docked to the top, then be dragged free', () => {
+  const wm = createWm(() => ({ title: 'QQ2008', defaultSize: { w: 232, h: 560 }, dockable: true, initialDock: 'top', placement: 'right', keepSizeOnMobile: true }), null)
+  wm.setDesk(1440, 850)
+  const id = wm.open('qqpanel')
+  assert.equal(wm.getState().windows[id].dock, 'top')
+  assert.equal(wm.getState().windows[id].rect.y, 0)
+  wm.setDesk(1000, 800)
+  const { rect } = wm.getState().windows[id]
+  assert.ok(rect.x + rect.w <= 1000)
+  wm.setRect(id, { ...rect, x: 180, y: 80 })
+  assert.equal(wm.getState().windows[id].dock, null)
+})
+
+test('a top-docked default panel remains open on narrow touch layouts', () => {
+  const wm = createWm(() => ({ title: 'QQ2008', defaultSize: { w: 232, h: 560 }, dockable: true, initialDock: 'top', placement: 'right', keepSizeOnMobile: true }), null)
+  wm.setDesk(390, 730)
+  const id = wm.open('qqpanel')
+  assert.equal(wm.getState().windows[id].dock, null)
+  assert.equal(wm.getState().windows[id].state, 'normal')
+})

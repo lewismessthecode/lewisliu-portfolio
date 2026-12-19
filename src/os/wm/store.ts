@@ -43,6 +43,8 @@ export interface AppWindowSpec {
   readonly keepSizeOnMobile?: boolean
   /** Window can dock to the top/left/right screen edge and auto-hide (QQ main panel). */
   readonly dockable?: boolean
+  /** Default edge for a new instance. The user can drag it away afterwards. */
+  readonly initialDock?: Exclude<Dock, null>
 }
 
 /** Which edge (if any) a rect should dock to. */
@@ -51,6 +53,13 @@ export function dockFor(rect: Rect, desk: { w: number; h: number }): Dock {
   if (rect.x <= DOCK_SNAP) return 'left'
   if (rect.x + rect.w >= desk.w - DOCK_SNAP) return 'right'
   return null
+}
+
+function alignDock(rect: Rect, dock: Dock, desk: { w: number; h: number }): Rect {
+  if (dock === 'top') return { ...rect, x: Math.max(0, Math.min(rect.x, desk.w - rect.w)), y: 0 }
+  if (dock === 'left') return { ...rect, x: 0 }
+  if (dock === 'right') return { ...rect, x: desk.w - rect.w }
+  return rect
 }
 
 export interface WmState {
@@ -175,9 +184,12 @@ export function createWm(
         for (const [id, win] of Object.entries(windows)) {
           const spec = getSpec(win.appId)
           const maximize = becameMobile && win.state === 'normal' && !spec?.keepSizeOnMobile
+          const desk = { w, h }
+          const dock = w <= MOBILE_BREAKPOINT ? null : win.dock
           windows[id] = {
             ...win,
-            rect: clampRect(win.rect, { w, h }, spec?.minSize),
+            dock,
+            rect: alignDock(clampRect(win.rect, desk, spec?.minSize), dock, desk),
             ...(maximize ? { state: 'maximized' as const, restoreTo: 'maximized' as const } : {}),
           }
         }
@@ -205,16 +217,17 @@ export function createWm(
       const seq = getState().seq + 1
       const id = `${appId}-${seq}`
       const maximize = isMobile() && !spec.keepSizeOnMobile
+      const dock = !isMobile() && spec.dockable ? spec.initialDock ?? null : null
       const win: WinInstance = {
         id,
         appId,
         title: options.title ?? spec.title,
-        rect: placement(appId, spec, options.rect),
+        rect: alignDock(placement(appId, spec, options.rect), dock, getState().desk),
         state: maximize ? 'maximized' : 'normal',
         restoreTo: maximize ? 'maximized' : 'normal',
         props: { ...options.props, key: options.key },
         shake: 0,
-        dock: null,
+        dock,
       }
       setState((s) => ({
         seq,
@@ -294,9 +307,7 @@ export function createWm(
         let dock: Dock = null
         if (spec?.dockable && s.desk.w > MOBILE_BREAKPOINT) {
           dock = dockFor(next, s.desk)
-          if (dock === 'top') next = { ...next, y: 0 }
-          else if (dock === 'left') next = { ...next, x: 0 }
-          else if (dock === 'right') next = { ...next, x: s.desk.w - next.w }
+          next = alignDock(next, dock, s.desk)
         }
         if (spec?.singleton) saveRect(win.appId, next)
         return { windows: { ...s.windows, [id]: { ...win, rect: next, dock } } }

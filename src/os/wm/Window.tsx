@@ -79,6 +79,7 @@ export default function Window({
     hideTimer.current = window.setTimeout(() => {
       const el = ref.current
       const focused = document.activeElement
+      if (el?.matches(':hover') || gesture.current) return
       // Stay open while typing in it or while one of its menus is open.
       if (el && focused && el.contains(focused) && /^(INPUT|TEXTAREA|SELECT)$/.test(focused.tagName)) return
       if (document.querySelector('.menu')) return scheduleTuck(400)
@@ -212,7 +213,15 @@ export default function Window({
         role="dialog"
         aria-label={win.title}
         onPointerDownCapture={() => wm.focus(win.id)}
-        onFocusCapture={() => wm.focus(win.id)}
+        onFocusCapture={() => {
+          wm.focus(win.id)
+          if (!dock) return
+          window.clearTimeout(hideTimer.current)
+          setTucked(false)
+        }}
+        onBlurCapture={(event) => {
+          if (dock && !event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) scheduleTuck()
+        }}
         onPointerEnter={() => {
           if (!dock) return
           window.clearTimeout(hideTimer.current)

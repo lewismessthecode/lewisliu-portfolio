@@ -276,3 +276,17 @@
 }
 .qq-im-level { margin-top: 1px; }
 .qq-im-sig .qq-emo, .qq-msg-body .qq-emo { vertical-align: -6px; }
+
+/* Keep the 2008 skin; refine the controls inside it. */
+.qq-buddy { padding: 0; display: block; }
+.qq-buddy-hit { box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 5px; padding: 3px 4px 3px 8px; border: 0; background: transparent; text-align: start; color: inherit; cursor: pointer; }
+.qq-frame :is(button,input):focus-visible, .qq-im :is(button,textarea):focus-visible { outline: 1px dotted #1a4d91; outline-offset: -2px; }
+.qq-buddy-hit:focus-visible { background: #e8f3ff; }
+.qq-buddy-text { flex: 1; }
+.qq-buddy-sig { color: #636f7c; }
+.qq-unread-count { flex: none; min-width: 15px; padding-inline: 2px; border: 1px solid #bd5b15; border-radius: 8px; background: #f8ae42; color: #472509; text-align: center; font: bold 10px/13px Tahoma, sans-serif; }
+.qq-me-sig { display: block; appearance: none; border: 0; background: none; text-align: start; cursor: text; }
+.qq-search input::-webkit-search-cancel-button { display: none; }
+.qq-search-clear { flex: none; width: 17px; height: 17px; border: 0; background: #edf5ff; color: #2c5d8b; line-height: 1; cursor: pointer; padding: 0; }
+.qq-search-summary { padding: 6px 8px; background: #edf5ff; border-bottom: 1px solid #c4d8ee; color: #426482; }
+@media (prefers-reduced-motion: reduce) { .qq-buddy.is-unread .qq-avatar { animation: none; } }
