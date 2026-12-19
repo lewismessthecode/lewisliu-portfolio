@@ -210,7 +210,7 @@ for i in range(5):
     box('Monitor control', (x+.66+i*.136, -1.26, z-1.287), (.085, .025, .051), modkeys, .018)
 control('CRT Switch', 'power', 'monitor', [sphere('CRT power button', (x+1.39, -1.266, z-1.283), (.162, .058, .155), keys)])
 sphere('CRT power light', (x+1.57, -1.269, z-1.281), (.042, .032, .042), led)
-badge('Monitor bezel mark', 'L / L   V I S I O N', (x-1.14, -1.257, z-1.29), .078)
+badge('Monitor bezel mark', 'V I S I O N', (x-1.14, -1.257, z-1.29), .078)
 
 # ATX tower, CD-ROM, floppy drive, vent holes and status lamps.
 t = 1.56
@@ -241,15 +241,14 @@ sphere('Tower power recess', (t, -1.321, 1.508), (.36,.055,.36), inner)
 control('ATX Switch', 'power', 'tower', [sphere('Tower power', (t, -1.353, 1.508), (.286,.079,.286), shell), badge('Power glyph', 'I', (t, -1.397, 1.51), .13, inner)])
 sphere('Tower power LED', (t-.28, -1.334, 1.49), (.038,.034,.038), led)
 sphere('Tower drive LED', (t+.28, -1.334, 1.49), (.033,.030,.033), led_amber)
-badge('Tower graphic badge', '2000', (t, -1.334, .371), .085, inner)
 
 key_sites = []
 
 # Full-width mechanical keyboard, with stepped rows, navigation cluster, and number pad.
 kx, ky = -.65, -2.56
 slope = .115
-box('Keyboard lower shell', (kx, ky, .103), (4.41, 1.48, .195), back, .073, slope)
-box('Keyboard upper shell', (kx, ky, .204), (4.39, 1.445, .147), shell, .071, slope)
+box('Keyboard lower shell', (kx, ky-.045, .098), (4.41, 1.39, .195), back, .073, slope)
+box('Keyboard upper shell', (kx, ky-.045, .199), (4.39, 1.355, .147), shell, .071, slope)
 box('Main key well', (kx-.79, ky-.04, .273), (2.58, 1.10, .035), seam, .028, slope)
 box('Navigation key well', (kx+.88, ky-.06, .269), (.57, 1.06, .031), seam, .023, slope)
 box('Numpad key well', (kx+1.62, ky-.06, .269), (.70, 1.06, .031), seam, .023, slope)
@@ -285,9 +284,6 @@ for i, row in enumerate([
     for label, w in row:
         key(start+.167*w/2, .322-.199*i, label, w, gray=w>1 and bool(label))
         start += .167*w
-key(-1.945, .58, 'Esc', gray=True)
-for i in range(12):
-    key(-1.61 + i*.168 + .066*(i//4), .58, 'F'+str(i+1), gray=(i//4)%2==0)
 for j, r in enumerate([['Ins','Home','PgUp'],['Del','End','PgDn'],['','^',''],['<','v','>']]):
     for i,label in enumerate(r):
         if label: key(.71+.169*i, [.322,.123,-.275,-.474][j], label, gray=True)
@@ -297,32 +293,50 @@ for j,r in enumerate(['N/*-', '789+', '456 ', '123E', '0 . ']):
             key(1.36+.169*i+(.0845 if j==4 and i==0 else 0), .322-.199*j-(.10 if (j,i) in [(1,3),(3,3)] else 0), label,
                 width=2 if label=='0' else 1, height=2 if label in '+E' else 1, gray=j==0)
 for i in range(3):
-    box('Keyboard lock LED', (kx+1.43+.205*i, ky+.535, .345), (.069,.026,.015), led if i==0 else inner, .008, slope)
+    box('Keyboard lock LED', (kx+1.43+.205*i, ky+.476, .333), (.069,.026,.015), led if i==0 else inner, .008, slope)
 
-# Two-button ball mouse, split buttons, small wheel, and trailing cables.
+# Seam-split two-button ball mouse. All three ivory panels share a single body profile.
 mx, my = 2.48, -2.29
-outline = [(-.32,-.51),(-.20,-.60),(.13,-.60),(.29,-.52),(.35,-.23),(.36,.20),(.31,.44),(.20,.54),(-.20,.54),(-.31,.43),(-.345,.18),(-.347,-.23)]
-mouseverts = [(mx+px*f, my+py*f, z) for f,z in [(1,.053),(1.015,.117),(.94,.21),(.79,.315),(.55,.386),(.13,.397)] for px,py in outline]
-n = len(outline)
-mousefaces = [(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(5) for i in range(n)]
-mousefaces.extend([tuple(reversed(range(n))),tuple(range(5*n,6*n))])
-mouse = mesh('Ball mouse body', mouseverts, mousefaces, shell, True)
-sub = mouse.modifiers.new('Sculpted mouse shell', 'SUBSURF')
-sub.levels = 2
-sub.render_levels = 3
-# Thin, separately hinged button shells over the sculpted body. Each is movable.
+mouse_sites = []
+
+def mouse_surface(y, u):
+    r = (y + .023) / .647
+    width = .373 * math.sqrt(max(.001, 1 - r*r)) * (1 - .055*r)
+    height = .353 - .14*y if y >= 0 else .353 - .14*y - .78*y*y
+    z = .063 + (height - .063) * max(0, 1-u**4)**.38
+    return (mx + u*width, my + y, max(.056,z))
+
+
+def mouse_panel(name, ymin, ymax, umin, umax, mat, lower=None, rows=30, columns=22):
+    ring = [mouse_surface(ymin+(ymax-ymin)*j/rows, umin+(umax-umin)*i/columns)
+            for j in range(rows+1) for i in range(columns+1)]
+    stride = columns+1
+    quads = [(n,n+1,n+stride+1,n+stride) for j in range(rows) for i in range(columns)
+             for n in [j*stride+i]]
+    if lower is not None:
+        ring = [(x,y,lower(z)) for x,y,z in ring]
+    panel = mesh(name, ring, quads, mat, True)
+    if lower is not None:
+        solid = panel.modifiers.new('Base thickness','SOLIDIFY')
+        solid.thickness = .023
+    else:
+        solid = panel.modifiers.new('Molded panel thickness','SOLIDIFY')
+        solid.thickness = .023
+        # Round the seam without rounding every tessellation edge.
+        bevel(panel, .004, 3)
+    return panel
+
+
+mouse_panel('Dark lower mouse chassis', -.666,.616,-1,1,seam,lambda z:max(.029,z-.031))
+mouse_panel('Ivory mouse palm rest', -.666,-.051,-1,1,shell)
 for side,name in [(-1,'left'),(1,'right')]:
-    ring = [(.018,.425,.225),(.155,.428,.219),(.249,.331,.287),(.293,.226,.313),
-            (.274,.091,.333),(.212,.023,.389),(.031,.038,.418),(.018,.193,.391)]
-    btn_verts = [(mx+side*x, my+y, z+dz) for dz in (-.044,0) for x,y,z in ring]
-    btn_faces = [(i,(i+1)%8,(i+1)%8+8,i+8) for i in range(8)]
-    btn_faces += [tuple(reversed(range(8))),tuple(range(8,16))]
-    cap = bevel(mesh(f'Mouse {name} cap', btn_verts, btn_faces, keys), .018)
+    lo, hi = (-1,-.034) if side < 0 else (.034,1)
+    cap = mouse_panel(f'Mouse {name} cap', -.028,.616,lo,hi,keys)
     control(f'Mouse {name} switch', 'mouse', name, [cap])
-sphere('Mouse scroll wheel', (mx,my+.253,.342), (.081,.143,.096), rubber)
+    mouse_sites.append([mouse_surface(y,u) for y,u in [(-.028,lo),(-.028,hi),(.33,hi),(.53,hi),(.61,(lo+hi)/2),(.53,lo),(.33,lo)]])
 for name, coords in [
-    ('Mouse cord', [(mx,my+.48,.096),(2.69,-1.57,.035),(2.98,-1.11,.036),(2.90,-.39,.038),(2.65,.48,.035),(2.23,1.32,.09)]),
-    ('Keyboard cord', [(kx+.35,ky+.71,.202),(-.18,-1.65,.085),(.05,-1.42,.035),(.44,-1.38,.034),(.73,-1.00,.04),(.75,.56,.041),(.95,1.77,.16)]),
+    ('Mouse cord', [(mx,my+.61,.067),(2.69,-1.57,.035),(2.98,-1.11,.036),(2.90,-.39,.038),(2.65,.48,.035),(2.23,1.32,.09)]),
+    ('Keyboard cord', [(kx+.35,ky+.53,.202),(-.18,-1.65,.085),(.05,-1.42,.035),(.44,-1.38,.034),(.73,-1.00,.04),(.75,.56,.041),(.95,1.77,.16)]),
     ('VGA cable', [(-1.45,1.79,1.49),(-1.1,2.09,.69),(-.63,2.12,.06),(.21,2.04,.05),(1.36,1.73,.53)]),
 ]:
     cable(name, coords)
@@ -396,10 +410,7 @@ metadata = {
     'power':project((x+1.39,-1.29,z-1.283)),
     'towerPower':project((t,-1.395,1.508)),
     'keys':[{'label':label, **hotspot(polygon)} for label,polygon in key_sites],
-    'mouse':[
-        hotspot([(mx-.265,my-.11,.32),(mx-.026,my-.11,.389),(mx-.025,my+.39,.268),(mx-.23,my+.40,.23)]),
-        hotspot([(mx+.025,my-.11,.389),(mx+.265,my-.11,.32),(mx+.23,my+.40,.23),(mx+.025,my+.39,.268)]),
-    ],
+    'mouse':[hotspot(polygon) for polygon in mouse_sites],
 }
 (OUT / 'hotspots.json').write_text(json.dumps(metadata, separators=(',',':'))+'\n')
 if not PREVIEW and os.environ.get('PC_SAVE_SCENE') == '1':

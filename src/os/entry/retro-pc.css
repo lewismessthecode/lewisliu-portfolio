@@ -26,16 +26,68 @@
 .pc-live .pc-room { opacity: 1; pointer-events: auto; }
 .pc-live .pc-scene { pointer-events: none; }
 .pc-room[data-over='key'], .pc-room[data-over='mouse'], .pc-room[data-over='power'], .pc-room[data-over='screen'] { cursor: pointer; }
+.pc-room[data-over='globe'] { cursor: grab; }
 .pc-room[data-dragging='true'] { cursor: grabbing; }
-.pc-room-guide { position: absolute; left: max(22px, env(safe-area-inset-left)); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 13px; border: 1px solid #e8e1ca3b; border-radius: 7px; background: #2c2a25cf; color: #f4eee2; box-shadow: 0 3px 14px #201b1840; backdrop-filter: blur(8px); font: 12px/1.3 system-ui, sans-serif; }
-.pc-room-guide b { display: block; font: 700 9px/1.4 system-ui, sans-serif; letter-spacing: .16em; }
-.pc-room-guide small { color: #e1d8c9; font-size: 11px; white-space: nowrap; }
-.pc-room-guide button { min-height: 32px; border: 1px solid #e3d8bd50; padding: 0 8px; border-radius: 4px; color: #f4eee2; background: #efdeb01a; cursor: pointer; }
-.pc-room-guide button:hover { background: #e3d8bd38; }
-.pc-room-guide button:focus-visible { outline: 2px solid #fff4d6; }
-.pc-room-guide .pc-room-enter { color: #232321; background: #e8dfcd; font-weight: 650; }
-.pc-room-guide .pc-room-enter:hover { background: #fff8e7; }
-.pc-room-guide .pc-room-enter span { margin-left: 3px; }
+/* A little switch tester: inset display, sculpted caps and visible switch travel. */
+.pc-room-guide {
+  position: absolute; inset: auto max(20px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  display: flex; align-items: end; justify-content: space-between; gap: 9px; pointer-events: none;
+  color: #f4eee2; font: 12px/1.3 system-ui, sans-serif;
+}
+.pc-switch-deck, .pc-room-actions { pointer-events: auto; }
+.pc-switch-deck, .pc-room-actions {
+  box-sizing: border-box; border-radius: 9px;
+  border: 1px solid #d3c5ad; background: linear-gradient(#b9ad97, #938570);
+  box-shadow: inset 0 1px #e2d6bd, inset 0 -3px #675a48, 0 5px 15px #22170eb0;
+}
+.pc-switch-deck { width: min(360px, 100%); padding: 10px 10px 12px; }
+.pc-switch-heading { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.pc-switch-plaque { flex: none; color: #292319; font: 800 9px/1 ui-monospace, monospace; letter-spacing: .11em; }
+.pc-switch-readout {
+  display: flex; align-items: center; gap: 6px; flex: 1; min-height: 25px; padding: 0 7px; border-radius: 3px;
+  color: #e6f4ce; background: #253226; box-shadow: inset 0 2px 4px #060d09aa, 0 1px #e2d6bd;
+  font: 11px/1.2 ui-monospace, monospace;
+}
+.pc-switch-readout i { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #c3ee78; box-shadow: 0 0 6px #b1f272; }
+.pc-switch-bank { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; }
+.pc-keycap {
+  appearance: none; position: relative; min-width: 0; height: 40px; padding: 0 2px 5px; border-radius: 5px;
+  border: 1px solid #3a3029; background: var(--cap-side); color: var(--cap-ink, #24221d);
+  box-shadow: 0 2px 2px #291a1080; cursor: pointer; touch-action: manipulation;
+  transition: transform .08s, box-shadow .08s;
+}
+.pc-keycap span {
+  display: grid; place-items: center; height: 100%; border-radius: 3px; border-top: 1px solid #fff5; color: var(--cap-ink, #24221d);
+  background: radial-gradient(ellipse at 50% 62%, transparent 24%, #fff2 100%), var(--cap-top);
+  font: 800 clamp(8px, 2vw, 10px)/1 ui-monospace, monospace;
+}
+.pc-keycap[data-color='red'] { --cap-top:#edaaa1; --cap-side:#91574f; }
+.pc-keycap[data-color='black'] { --cap-top:#42434b; --cap-side:#25252c; --cap-ink:#fff7e5; }
+.pc-keycap[data-color='brown'] { --cap-top:#dbb092; --cap-side:#896044; }
+.pc-keycap[data-color='blue'] { --cap-top:#b0c6e6; --cap-side:#566c8d; }
+.pc-keycap[data-color='purple'] { --cap-top:#d5bcdf; --cap-side:#7d5f8d; }
+.pc-keycap[data-color='oreo'] { --cap-top:#eee7d3; --cap-side:#898071; }
+.pc-keycap[data-color='topre'] { --cap-top:#66558c; --cap-side:#44365e; --cap-ink:#fff7e5; }
+.pc-keycap:hover span { filter: brightness(1.1); }
+.pc-keycap:active { transform: translateY(3px); box-shadow: 0 0 0 #0000; }
+.pc-keycap[aria-pressed='true']::after {
+  content: ''; position: absolute; bottom: 3px; left: 26%; right: 26%; height: 2px; border-radius: 2px;
+  background: #eaffaa; box-shadow: 0 0 5px #eaffaa;
+}
+/* Match the switch tester's molded case; Enter is the only primary key. */
+.pc-room-actions { display: flex; align-items: center; gap: 5px; padding: 7px 7px 9px; }
+.pc-room-actions button {
+  appearance: none; display: flex; align-items: center; gap: 5px;
+  min-height: 34px; padding: 0 9px 3px; border-radius: 4px; border: 1px solid #4e4234;
+  color: #2e2920; background: linear-gradient(#e8dcc5 0 84%,#9f917b 85%);
+  box-shadow: inset 0 1px #fff8, 0 2px 2px #291a1070; cursor: pointer;
+  white-space: nowrap; font: 700 11px/1 ui-monospace, monospace; touch-action: manipulation;
+}
+.pc-room-actions button span { font-size: 15px; }
+.pc-room-actions button:hover { filter: brightness(1.09); }
+.pc-room-actions button:active { transform: translateY(2px); box-shadow: none; }
+.pc-room-guide button:focus-visible { outline: 2px solid #fff4d6; outline-offset: 2px; }
+.pc-room-actions .pc-room-enter { color: #f7efd8; background: linear-gradient(#3e5141 0 84%,#29372a 85%); }
 .pc-live.pc-entering .pc-scene { animation: none; }
 .pc-entry :is(.pc-screen, .pc-power) {
   appearance: none;
@@ -153,4 +205,11 @@
   .pc-entering, .pc-entering :is(.pc-scene, .crt-boot, .crt-branding, .crt-status, .crt-meter i), .pc-entering .pc-screen::after { animation: none; }
 }
 
-@media (max-width: 420px) { .pc-room-guide { left: 50%; transform: translateX(-50%); gap: 7px; } }
+.pc-loading { background: radial-gradient(ellipse at 50% 44%, #30332e, #1d201c 72%); }
+.pc-loading .pc-scene, .pc-live .pc-scene { visibility: hidden; }
+@media (max-width: 650px) {
+  .pc-room-guide { flex-direction: column-reverse; align-items: start; inset-inline: 12px; }
+  .pc-switch-deck { padding: 8px 8px 10px; }
+  .pc-room-actions { align-self: end; }
+}
+@media (prefers-reduced-motion: reduce) { .pc-keycap { transition: none; } }

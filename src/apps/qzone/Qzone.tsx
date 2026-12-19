@@ -65,6 +65,7 @@ export default function Qzone({ win }: AppProps) {
   const [draft, setDraft] = useState('')
   const [guest, setGuest] = useState('')
   const [reading, setReading] = useState<string | null>(null)
+  const [gamesMenu, setGamesMenu] = useState(false)
   const [skinMenu, setSkinMenu] = useState(false)
   const [visitTab, setVisitTab] = useState<'in' | 'out'>('in')
   const [toast, setToast] = useState('')
@@ -197,9 +198,14 @@ export default function Qzone({ win }: AppProps) {
         <button type="button" onClick={() => os.launch('qqpanel')}>
           好友<sup>{QQ_BUDDIES.length}</sup>
         </button>
-        <button type="button" onClick={() => os.launch('farm')}>游戏 ▾</button>
+        <span className="qz-skin qz-games">
+          <button type="button" aria-expanded={gamesMenu} onClick={() => {setGamesMenu(!gamesMenu);setSkinMenu(false)}}>游戏 ▾</button>
+          {gamesMenu && <span className="qz-skin-menu" onKeyDown={e => {if(e.key==='Escape')setGamesMenu(false)}}>
+            {([['farm','QQ农场'],['parking','抢车位'],['mole','摩尔庄园']] as const).map(([app,label]) => <button key={app} type="button" onClick={() => {setGamesMenu(false);os.launch(app)}}>{label}</button>)}
+          </span>}
+        </span>
         <span className="qz-skin">
-          <button type="button" onClick={() => setSkinMenu((v) => !v)}>装扮 ▾</button>
+          <button type="button" onClick={() => {setSkinMenu(v => !v);setGamesMenu(false)}}>装扮 ▾</button>
           {skinMenu && (
             <span className="qz-skin-menu">
               {(['star', 'sakura'] as const).map((k) => (
@@ -240,6 +246,7 @@ export default function Qzone({ win }: AppProps) {
           <div className="qz-banner-text">
             <h1>{qq.nick}的QQ空间</h1>
             <p>http://user.qzone.qq.com/{qq.number}</p>
+            <span className="qz-banner-note">欢迎来到我的空间 · 来过请留言</span>
           </div>
           <div className="qz-player">
             <Icon name="music" />
@@ -267,7 +274,7 @@ export default function Qzone({ win }: AppProps) {
           </div>
           <nav className="qz-tabs" aria-label="空间栏目">
             {TABS.map(([id, label]) => (
-              <button key={id} type="button" className={tab === id ? 'is-on' : undefined} onClick={() => go(id)}>
+              <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} className={tab === id ? 'is-on' : undefined} onClick={() => go(id)}>
                 {label}
               </button>
             ))}
@@ -295,6 +302,7 @@ export default function Qzone({ win }: AppProps) {
                   <span>抢车位</span>
                   {social.parked.length > 0 && <i>{social.parked.length}</i>}
                 </button>
+                <NavItem icon="apps" label="摩尔庄园" onClick={() => os.launch('mole')} />
                 <NavItem icon="gift" label="礼物" onClick={() => setToast('星空女神 送了你一朵玫瑰 🌹')} />
                 <NavItem icon="music" label="音乐盒" onClick={() => go('music')} />
                 <button type="button" className="qz-more" onClick={() => os.launch('farm')}>

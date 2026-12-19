@@ -173,3 +173,16 @@ test('a top-docked default panel remains open on narrow touch layouts', () => {
   assert.equal(wm.getState().windows[id].dock, null)
   assert.equal(wm.getState().windows[id].state, 'normal')
 })
+
+test('cycling windows restores minimized apps and works in either direction', () => {
+  const wm = make()
+  assert.equal(wm.cycle(), null)
+  const first = wm.open('notepad')
+  const second = wm.open('ie')
+  wm.minimize(first)
+  assert.equal(wm.cycle(), first)
+  assert.equal(wm.getState().windows[first].state, 'normal')
+  assert.equal(wm.getState().active, first)
+  assert.equal(wm.cycle(true), second)
+  assert.equal(wm.getState().active, second)
+})

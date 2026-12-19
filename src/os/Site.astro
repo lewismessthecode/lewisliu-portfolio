@@ -52,7 +52,6 @@ const title = `${profile.name} · Lewis 2000`
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style set:html={glyphCss}></style>
-    {showPc && <link rel="preload" as="image" href="/entry/retro-pc.webp" />}
     {!showPc && <script is:inline>
       // Hide the desktop until React decides whether to show the boot sequence (first visit per session).
       try {

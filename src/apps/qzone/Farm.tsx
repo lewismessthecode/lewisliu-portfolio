@@ -66,7 +66,8 @@ export default function Farm({ win }: AppProps) {
   const [hot, setHot] = useState<number | null>(null)
   const [floats, setFloats] = useState<Float[]>([])
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null)
-  const [showFriends, setShowFriends] = useState(true)
+  const [showFriends, setShowFriends] = useState(() => typeof window === 'undefined' || window.innerWidth >= 620)
+  const [friendFilter, setFriendFilter] = useState<'all' | 'ripe'>('all')
   const [toast, setToast] = useState('')
   const floatId = useRef(0)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -86,6 +87,8 @@ export default function Farm({ win }: AppProps) {
     return () => window.clearTimeout(id)
   }, [toast])
 
+  const ranks = FRIENDS.map(f => ({ f, rank: friendLevel(f.activeDays ?? 0), ripe: friendPlots(f.id, now).filter(p => isRipe(p, now) && !p.stolen).length }))
+    .filter(({ ripe }) => friendFilter === 'all' || ripe > 0).sort((a, b) => b.rank - a.rank)
   const friend = visit ? FRIENDS.find((f) => f.id === visit) : undefined
   const plots: Plot[] = friend ? friendPlots(friend.id, now) : social.plots
   const level = farmLevel(social.exp)
@@ -190,7 +193,7 @@ export default function Farm({ win }: AppProps) {
           setHot(null)
         }}
       >
-        <svg className="fm-scene" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="xMidYMid slice" role="img" aria-label={friend ? `${friend.name} 的农场` : '我的农场'}>
+        <svg className="fm-scene" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} preserveAspectRatio="xMidYMid slice" role="group" aria-label={friend ? `${friend.name} 的农场` : '我的农场'}>
           <SceneDefs />
           <Backdrop visiting={Boolean(friend)} sign={friend ? ['偷菜请小心', '主人家有狗'] : ['偷来的菜', '总是要还的']} />
           <FieldBed />
@@ -215,9 +218,14 @@ export default function Farm({ win }: AppProps) {
                 key={`hit${i}`}
                 className="fm-hit"
                 d={diamond(x, y - 6, TA, TB + 8)}
+                role="button"
+                tabIndex={panel === 'none' ? 0 : -1}
+                onFocus={() => setHot(i)}
+                onBlur={() => setHot(null)}
+                onKeyDown={e => {if(e.key==='Enter' || e.key===' ') {e.preventDefault();act(i)}}}
                 onPointerEnter={() => setHot(i)}
                 onClick={() => act(i)}
-                aria-label={`第 ${i + 1} 块地`}
+                aria-label={`第 ${i + 1} 块地：${tip(plots[i]).filter(Boolean).join('，')}`}
               />
             )
           })}
@@ -301,34 +309,32 @@ export default function Farm({ win }: AppProps) {
 
         {/* friends rail */}
         {showFriends && (
-          <ul className="fm-friends" aria-label="好友农场">
-            <li className={!friend ? 'is-on' : ''}>
-              <button type="button" onClick={() => setVisit(null)}>
-                <img src="/qq/img/avatar/50.png" width={32} height={32} alt="我自己" title="我自己" />
-                <em>{level}</em>
-              </button>
-            </li>
-            {FRIENDS.map((f) => {
-              const ripe = friendPlots(f.id, now).filter((p) => isRipe(p, now) && !p.stolen).length
-              return (
-                <li key={f.id} className={visit === f.id ? 'is-on' : ''}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setVisit(f.id)
-                      setTool('hand')
-                      setPanel('none')
-                    }}
-                    title={`${f.name}${ripe ? `：${ripe} 块地可以偷` : '：暂时没有可偷的'}`}
-                  >
-                    <img src={f.avatar} width={32} height={32} alt={f.name} />
-                    <em>{friendLevel(f.activeDays ?? 0)}</em>
-                    {ripe > 0 && <i className="fm-steal-mark" aria-label="可偷">✋</i>}
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          <aside className="fm-friends" aria-label="好友农场">
+            <div className="fm-rank-title">好友排行 <button type="button" aria-label="收起好友排行" onClick={() => setShowFriends(false)}>×</button></div>
+            <div className="fm-rank-tabs">
+              <button type="button" aria-pressed={friendFilter === 'all'} onClick={() => setFriendFilter('all')}>全部</button>
+              <button type="button" aria-pressed={friendFilter === 'ripe'} onClick={() => setFriendFilter('ripe')}>可摘取</button>
+            </div>
+            <ul>
+              {friendFilter === 'all' ? <li className={!friend ? 'is-on' : ''}>
+                <button type="button" onClick={() => {setVisit(null);setPanel('none')}} aria-current={!friend ? 'true' : undefined}>
+                  <img src="/qq/img/avatar/50.png" width={26} height={26} alt="" /><span><b>我的农场</b><small>等级 {level}</small></span>
+                </button>
+              </li> : null}
+              {!ranks.length && <li className="fm-rank-empty">暂时没有可摘取的作物</li>}
+              {ranks.map(({f,rank,ripe}) => (
+                  <li key={f.id} className={visit === f.id ? 'is-on' : ''}>
+                    <button type="button" aria-current={visit === f.id ? 'true' : undefined} onClick={() => {
+                      setVisit(f.id);setTool('hand');setPanel('none');if ((stageRef.current?.clientWidth ?? 1000)<620)setShowFriends(false)
+                    }} title={`${f.name}：${ripe} 块地可摘取`}>
+                      <img src={f.avatar} width={26} height={26} alt="" />
+                      <span><b>{f.name}</b><small>等级 {rank}</small></span>
+                      {ripe > 0 && <strong aria-label={`${ripe} 块地可摘取`}>{ripe}</strong>}
+                    </button>
+                  </li>
+                ))}
+            </ul>
+          </aside>
         )}
 
         {/* bottom tool bar */}

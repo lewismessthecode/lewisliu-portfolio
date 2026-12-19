@@ -281,6 +281,17 @@ export function createWm(
       api.focus(id)
     },
 
+    /** Browser-safe window switcher: existing windows in creation order, including minimized ones. */
+    cycle(reverse = false): string | null {
+      const { windows, active } = getState()
+      const ids = Object.keys(windows)
+      if (!ids.length) return null
+      const current = active ? ids.indexOf(active) : -1
+      const target = ids[current < 0 ? (reverse ? ids.length - 1 : 0) : (current + (reverse ? -1 : 1) + ids.length) % ids.length]
+      api.restore(target)
+      return target
+    },
+
     toggleMaximize(id: string) {
       const win = getState().windows[id]
       if (!win || getSpec(win.appId)?.resizable === false) return

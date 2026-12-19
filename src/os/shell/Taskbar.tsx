@@ -86,7 +86,7 @@ export default function Taskbar() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.ctrlKey && event.key === 'Escape') || event.key === 'Meta') {
+      if (!event.repeat && event.ctrlKey && event.key === 'Escape' && !document.querySelector('.pc-entry')) {
         event.preventDefault()
         setStartOpen((open) => !open)
       }
@@ -117,12 +117,10 @@ export default function Taskbar() {
         className={`btn start-btn${startOpen ? ' is-pressed' : ''}`}
         aria-expanded={startOpen}
         aria-haspopup="menu"
-        onPointerDown={(event) => {
-          event.preventDefault()
+        onClick={() => {
           if (!startOpen) os.sound('menu')
           setStartOpen((open) => !open)
         }}
-        onKeyDown={(event) => event.key === 'Enter' && setStartOpen((open) => !open)}
       >
         <img src={iconSrc('logo', 16)} width={16} height={16} alt="" />
         <b>Start</b>

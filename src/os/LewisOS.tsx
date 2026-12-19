@@ -237,19 +237,24 @@ export default function LewisOS({
     }
   }, [settings.screensaver, settings.screensaverMinutes, phase])
 
-  // Keyboard: Alt+F4 closes the active window.
+  // Keyboard shortcuts stay inside the simulated desktop.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (phase === 'on' && event.altKey && event.key === 'F4') {
+      if (phase !== 'on' || event.defaultPrevented || event.isComposing || event.repeat || prank || saver) return
+      if (event.ctrlKey && !event.altKey && event.key === 'F6') {
+        event.preventDefault()
+        const target = kernel.wm.cycle(event.shiftKey)
+        if (target) requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-win-id="${target}"]`)?.focus({preventScroll:true}))
+      } else if (event.altKey && event.key === 'F4') {
         event.preventDefault()
         const active = kernel.wm.getState().active
-        if (active && runCloseGuard(active)) kernel.wm.close(active)
-        else setPhase('confirm')
+        if (!active) setPhase('confirm')
+        else if (runCloseGuard(active)) kernel.wm.close(active)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [kernel, phase])
+  }, [kernel, phase, prank, saver])
 
   const schemeVars = SCHEMES[settings.scheme]?.vars ?? {}
   const pattern = PATTERNS[settings.pattern]

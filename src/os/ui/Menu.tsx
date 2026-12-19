@@ -44,11 +44,12 @@ interface MenuProps {
   /** Alternative x when flipping (submenus flip to the parent's left edge). */
   readonly flipX?: number
   readonly onClose: () => void
+  readonly onBack?: () => void
   readonly level?: number
   readonly autoFocus?: boolean
 }
 
-export function Menu({ items, x, y, flipX, onClose, level = 0, autoFocus = true }: MenuProps) {
+export function Menu({ items, x, y, flipX, onClose, onBack, level = 0, autoFocus = true }: MenuProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState({ x, y })
   const [open, setOpen] = useState<{ index: number; x: number; y: number; flipX: number } | null>(null)
@@ -108,8 +109,9 @@ export function Menu({ items, x, y, flipX, onClose, level = 0, autoFocus = true 
       const entry = items[index]
       if (entry !== 'sep' && entry.items) openSub(index, buttons[current])
     } else if (event.key === 'ArrowLeft' && level > 0) {
-      event.stopPropagation()
-      onClose()
+      event.preventDefault()
+      if (onBack) onBack()
+      else onClose()
     } else if (event.key.length === 1) {
       const hit = buttons.find((btn) => btn.dataset.key === event.key.toLowerCase())
       hit?.click()

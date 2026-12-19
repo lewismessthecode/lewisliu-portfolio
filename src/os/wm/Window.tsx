@@ -210,6 +210,7 @@ export default function Window({
         style={style}
         hidden={minimized}
         data-win-id={win.id}
+        tabIndex={-1}
         role="dialog"
         aria-label={win.title}
         onPointerDownCapture={() => wm.focus(win.id)}

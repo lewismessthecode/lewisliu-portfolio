@@ -1,3 +1,5 @@
+import { DEFAULT_SWITCH, playKeySample, type KeySwitch } from './entry/key-samples'
+
 /** Original synthesized system sounds (no sampled OS audio). */
 export type Cue =
   | 'startup'
@@ -277,31 +279,45 @@ export function scheduleEntryChime(volume: number, delay: number, sample?: strin
 }
 
 let switchNoise: AudioBuffer | undefined
-export function playPhysicalClick(kind: 'key' | 'mouse' | 'power', volume: number) {
+export function playPhysicalClick(kind: 'key' | 'mouse' | 'power', volume: number, profile: KeySwitch = DEFAULT_SWITCH, label?: string) {
   try {
     const a = audio(volume)
     if (!a) return
     const { ctx: c, out } = a
-    switchNoise ??= c.createBuffer(1, Math.round(c.sampleRate * .07), c.sampleRate)
-    const data = switchNoise.getChannelData(0)
-    if (data[0] === 0) for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1)
-    const mouse = kind === 'mouse'
-    const low = kind === 'power'
-    for (const [offset, amplitude] of [[0, 1], [mouse ? .058 : .032, .44]]) {
+    if (kind === 'key') { playKeySample(c, out, profile, label); return }
+    if (!switchNoise) {
+      switchNoise = c.createBuffer(1, Math.round(c.sampleRate * .072), c.sampleRate)
+      const data = switchNoise.getChannelData(0)
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+    }
+    const model = kind === 'mouse' ? { hz: 5100, ring: 1620, tail: .011, gain: .31, reset: .045 }
+      : { hz: 640, ring: 280, tail: .045, gain: .34, reset: .039 }
+    const pitch = .92 + Math.random() * .16
+    for (const [offset, amplitude] of [[0, 1], [model.reset, .34]]) {
       const t = c.currentTime + offset
       const source = c.createBufferSource()
       const filter = c.createBiquadFilter()
       const gain = c.createGain()
       source.buffer = switchNoise
       filter.type = 'bandpass'
-      filter.frequency.value = mouse ? 3000 : low ? 730 : 1350 + Math.random() * 420
-      filter.Q.value = mouse ? 1.2 : .58
+      filter.frequency.value = model.hz * pitch
+      filter.Q.value = kind === 'mouse' ? 1.6 : .88
       gain.gain.setValueAtTime(.001, t)
-      gain.gain.linearRampToValueAtTime(amplitude * (mouse ? .20 : .33), t + .002)
-      gain.gain.exponentialRampToValueAtTime(.001, t + (mouse ? .018 : .04))
+      gain.gain.linearRampToValueAtTime(amplitude * model.gain, t + .0009)
+      gain.gain.exponentialRampToValueAtTime(.001, t + model.tail)
       source.connect(filter).connect(gain).connect(out)
-      source.start(t)
-      source.stop(t + .065)
+      source.start(t, Math.random() * .014)
+      source.stop(t + model.tail + .003)
+      const spring = c.createOscillator()
+      const body = c.createGain()
+      spring.frequency.setValueAtTime(model.ring * pitch * 1.4, t)
+      spring.frequency.exponentialRampToValueAtTime(model.ring * pitch, t + .011)
+      body.gain.setValueAtTime(.001, t)
+      body.gain.linearRampToValueAtTime(amplitude * (kind === 'mouse' ? .016 : .057), t + .0013)
+      body.gain.exponentialRampToValueAtTime(.001, t + Math.min(.022, model.tail))
+      spring.connect(body).connect(out)
+      spring.start(t)
+      spring.stop(t + .027)
     }
   } catch { /* sound is optional */ }
 }

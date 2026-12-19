@@ -125,6 +125,7 @@ export default function Minesweeper({ active }: AppProps) {
   const [cells, setCells] = useState<Cell[]>(() => build('beginner'))
   const [state, setState] = useState<'ready' | 'playing' | 'won' | 'lost'>('ready')
   const [time, setTime] = useState(0)
+  const [cursorCell, setCursorCell] = useState(0)
   const [pressing, setPressing] = useState(false)
   const [marks, setMarks] = useState(true)
   const longPress = useRef<number>(0)
@@ -243,7 +244,7 @@ export default function Minesweeper({ active }: AppProps) {
               { label: 'E&xit', onSelect: () => os.wm.closeApp('minesweeper') },
             ],
           },
-          { label: '&Help', items: [{ label: '&About Minesweeper...', onSelect: () => void os.msgBox({ title: 'About Minesweeper', icon: 'info', text: 'Minesweeper for Lewis98\n\nLeft-click to dig, right-click (or long-press) to flag.\nClick a number to chord.' }) }] },
+          { label: '&Help', items: [{ label: '&About Minesweeper...', onSelect: () => void os.msgBox({ title: 'About Minesweeper', icon: 'info', text: 'Minesweeper for Lewis98\n\nLeft-click to dig, right-click (or long-press) to flag.\nClick a number to chord.\nArrow keys move, Enter digs, and F flags.' }) }] },
         ]}
       />
       <div className="mines-frame">
@@ -268,6 +269,15 @@ export default function Minesweeper({ active }: AppProps) {
               type="button"
               className={`mine-cell${c.open ? ' is-open' : ''}${c.boom ? ' is-boom' : ''}${state === 'lost' && c.mark === 1 && !c.mine ? ' is-wrong' : ''}`}
               style={c.open && c.n && !c.mine ? { color: NUM_COLORS[c.n] } : undefined}
+              data-cell={i}
+              tabIndex={i === (cursorCell < cells.length ? cursorCell : 0) ? 0 : -1}
+              onFocus={() => setCursorCell(i)}
+              onKeyDown={e => {
+                if (e.key.toLowerCase() === 'f') {e.preventDefault();mark(i);return}
+                const x = i % w
+                const next = e.key === 'ArrowLeft' && x > 0 ? i - 1 : e.key === 'ArrowRight' && x < w - 1 ? i + 1 : e.key === 'ArrowUp' && i >= w ? i - w : e.key === 'ArrowDown' && i + w < cells.length ? i + w : i
+                if (e.key.startsWith('Arrow')) {e.preventDefault();e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(`[data-cell="${next}"]`)?.focus()}
+              }}
               aria-label={c.open ? (c.mine ? 'mine' : String(c.n || 'empty')) : c.mark === 1 ? 'flag' : 'hidden'}
               onClick={() => {
                 if (longFired.current) {

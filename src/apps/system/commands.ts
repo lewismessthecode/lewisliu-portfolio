@@ -17,6 +17,7 @@ export const PROGRAMS: Record<string, string> = {
   qq: 'qq',
   qzone: 'qzone',
   farm: 'farm',
+  mole: 'mole',
   parking: 'parking',
   ttplayer: 'ttplayer',
   wordpad: 'wordpad',

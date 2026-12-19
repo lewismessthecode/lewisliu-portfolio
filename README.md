@@ -2,7 +2,7 @@
 
 Open the homepage to see a Blender-modeled PC. Drag to orbit the desk, then press Enter, click the curved CRT, or press either power button to open the original desktop. The keycaps and mouse buttons travel separately and make distinct switch sounds. The startup chime is synthesized; add a recording you have permission to use as `public/boot/startup.mp3` to override it.
 
-The homepage starts with a rendered image and loads the interactive model separately. Reduced-motion settings and browsers without WebGL keep the static controls. To rebuild the assets:
+The homepage holds on a plain background until the first live frame is ready. Enter still works while the scene loads; reduced-motion settings or a model-load failure use the static controls instead. The keyboard sound picker saves a local preference. The seven switch profiles use [credited Mechvibes samples](public/entry/switches/README.md); mouse clicks are synthesized. To rebuild the assets:
 
 ```sh
 PC_RES_MULTIPLIER=2 PC_SAVE_SCENE=1 blender -b -t 8 -P scripts/render-retro-pc.py
@@ -16,6 +16,15 @@ Interaction references: [Henry Heffernan’s CRT portfolio](https://github.com/h
 My portfolio is presented as a Windows 2000 Classic–style desktop: **Lewis 2000 Professional, Built on 1997 Technology**. Built with Astro 6 and React 19.
 
 The portfolio itself is a circa-2000 personal home page served inside Internet Explorer. It is rendered on the server, so it stays crawlable.
+
+The live room adds a coffee mug, spinning globe, red-and-white collectible ball, and cash bundles. Drag to look past the tower at the framed pixel-art Anthony jersey. The pixel-sampled *Recovery* jewel case rests on the desk. See the [desk prop credits](public/entry/props/README.md).
+
+## Period references
+
+- [QQ空间 5.0, 2008 screenshot walkthrough](https://www.qudong.com/article/20928.html): wide skin, framed tab strip, and bordered translucent modules.
+- [Wen, Kow & Chen, *Online Games and Family Ties*, 2011, Fig. 1–2](https://dl.ifip.org/db/conf/interact/interact2011-3/WenKC11.pdf#page=4): original QQ Farm in use, with its right-side friends panel, circular tool dock, and message board. Figure 1 is from the 2011 study, not a verified day-one screenshot.
+
+These are visual references, not source assets. The re-creations use original art and local simulation. The Mole Manor listing is a closed-gate preview, not a playable re-creation.
 
 ## What's on the machine
 

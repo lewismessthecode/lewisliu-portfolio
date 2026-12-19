@@ -13,7 +13,7 @@ interface StartItem {
 export default function StartMenu({ onClose }: { readonly onClose: () => void }) {
   const os = useOs()
   const ref = useRef<HTMLDivElement>(null)
-  const [sub, setSub] = useState<{ index: number; x: number; y: number; flipX: number } | null>(null)
+  const [sub, setSub] = useState<{ index: number; x: number; y: number; flipX: number; keyboard?: boolean } | null>(null)
   const [hot, setHot] = useState<number | null>(null)
   const timer = useRef(0)
   // The taskbar re-renders (flashing tray icons, clock) and hands us a new onClose each time; keep
@@ -56,6 +56,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
         { label: 'QQ空间', icon: 'qq', onSelect: launch('qzone') },
         { label: 'QQ农场', icon: 'farm', onSelect: launch('farm') },
         { label: '抢车位', icon: 'car', onSelect: launch('parking') },
+        { label: '摩尔庄园', icon: 'globe', onSelect: launch('mole') },
       ],
     },
     { label: 'StartUp', icon: 'programs', items: [{ label: '(Empty)', disabled: true }] },
@@ -75,6 +76,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
     { label: 'My Documents', icon: 'documents', onSelect: launch('explorer', { props: { path: 'C:\\My Documents' }, key: 'C:\\My Documents' }) },
     'sep',
     { label: 'README.TXT', icon: 'notepad', onSelect: () => os.openPath('C:\\My Documents\\README.TXT') },
+    { label: 'ABOUT.TXT', icon: 'notepad', onSelect: () => os.openPath('C:\\My Documents\\ABOUT.TXT') },
     { label: 'Resume.doc', icon: 'resume', onSelect: launch('wordpad') },
   ]
   const settings: MenuEntry[] = [
@@ -106,7 +108,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
       const target = event.target as Element
       if (!target.closest('.start-menu, .menu, .start-btn')) close.current()
     }
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close.current()
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { close.current(); document.querySelector<HTMLButtonElement>('.start-btn')?.focus() } }
     document.addEventListener('pointerdown', onDown, true)
     document.addEventListener('keydown', onKey)
     ref.current?.querySelector<HTMLButtonElement>('.start-item')?.focus()
@@ -117,9 +119,9 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
     }
   }, [])
 
-  const openSub = (index: number, el: HTMLElement) => {
+  const openSub = (index: number, el: HTMLElement, keyboard = false) => {
     const r = el.getBoundingClientRect()
-    setSub({ index, x: r.right - 2, y: r.top - 3, flipX: r.left })
+    setSub({ index, x: r.right - 2, y: r.top - 3, flipX: r.left, keyboard })
   }
 
   const current = sub ? items[sub.index] : null
@@ -162,12 +164,13 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
               onKeyDown={(event) => {
                 const all = [...(ref.current?.querySelectorAll<HTMLButtonElement>('.start-item') ?? [])]
                 const at = all.indexOf(event.currentTarget)
-                if (event.key === 'ArrowDown') all[(at + 1) % all.length].focus()
-                else if (event.key === 'ArrowUp') all[(at - 1 + all.length) % all.length].focus()
-                else if (event.key === 'ArrowRight' && item.items) openSub(index, event.currentTarget)
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  event.preventDefault(); window.clearTimeout(timer.current); setSub(null)
+                  all[(at + (event.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus()
+                } else if (event.key === 'ArrowRight' && item.items) { event.preventDefault(); openSub(index, event.currentTarget, true) }
               }}
               onClick={(event) => {
-                if (item.items) openSub(index, event.currentTarget)
+                if (item.items) openSub(index, event.currentTarget, event.detail === 0)
                 else {
                   onClose()
                   item.onSelect?.()
@@ -191,8 +194,9 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
           y={sub.y}
           flipX={sub.flipX}
           level={1}
-          autoFocus={false}
+          autoFocus={sub.keyboard ?? false}
           onClose={() => setSub(null)}
+          onBack={() => { setSub(null); ref.current?.querySelectorAll<HTMLButtonElement>('.start-item')[items.slice(0, sub.index).filter(item => item !== 'sep').length]?.focus() }}
         />
       )}
     </div>

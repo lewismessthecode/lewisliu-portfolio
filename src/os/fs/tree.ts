@@ -45,6 +45,8 @@ WHAT'S ON THIS MACHINE
 
 TIPS
 ----
+  * Ctrl+Esc opens Start; Ctrl+F6 switches windows.
+  * Shift+Ctrl+F6 goes backward; Alt+F4 closes the active window.
   * Right-click the desktop to create folders and text files.
     Your files are saved on this computer only.
   * Start > Settings > Control Panel > Display changes the
@@ -138,6 +140,7 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
 
   return dir('C:', [
     dir('My Documents', [
+      file('ABOUT.TXT', { content: `${profile.name}\r\n${profile.bio}\r\n\r\n${profile.email}\r\nhttps://github.com/${profile.github}\r\n`, icon: 'notepad' }),
       dir('Projects', projects),
       dir('Writing', writing),
       dir('My Music', music),
@@ -146,7 +149,8 @@ export function buildTree(data: SiteData, tracks: readonly Track[]): FsDir {
     ], { icon: 'documents', readonly: false }),
     dir('Program Files', [
       dir('Internet Explorer', [programs.iexplore]),
-      dir('Tencent', [dir('QQ', [programs.qq])]),
+      dir('Tencent', [dir('QQ', [programs.qq, programs.qzone, programs.farm, programs.parking])]),
+      dir('Online Services', [exe('Mole.lnk', 'mole', 'globe')]),
       dir('TTPlayer', [programs.tt]),
       dir('Accessories', [programs.wordpad, programs.calc, programs.mspaint, dir('Games', [programs.winmine, programs.sol, programs.snake, programs.blocks])]),
     ]),

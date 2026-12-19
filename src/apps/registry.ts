@@ -25,6 +25,7 @@ export const APPS: readonly AppManifest[] = [
   { id: 'qqpanel', title: 'QQ2008', icon: 'qq', singleton: true, chrome: 'custom', dockable: true, initialDock: 'top', keepSizeOnMobile: true, placement: 'right', defaultSize: { w: 232, h: 560 }, minSize: { w: 200, h: 360 }, load: () => import('./qq/QQPanel') },
   { id: 'qzone', title: 'QQ空间', icon: 'qq', resizable: true, defaultSize: { w: 980, h: 640 }, minSize: { w: 420, h: 360 }, load: () => import('./qzone/Qzone') },
   { id: 'farm', title: 'QQ农场', icon: 'farm', singleton: true, resizable: true, defaultSize: { w: 840, h: 580 }, minSize: { w: 380, h: 380 }, load: () => import('./qzone/Farm') },
+  { id: 'mole', title: '摩尔庄园', icon: 'globe', singleton: true, placement: 'center', defaultSize: { w: 545, h: 420 }, minSize: { w: 300, h: 290 }, load: () => import('./qzone/MoleGate') },
   { id: 'parking', title: '抢车位', icon: 'car', singleton: true, resizable: true, defaultSize: { w: 760, h: 520 }, minSize: { w: 380, h: 380 }, load: () => import('./qzone/Parking') },
   { id: 'qqchat', title: '与 聊天中', icon: 'qq', chrome: 'custom', placement: 'center', defaultSize: { w: 540, h: 480 }, minSize: { w: 420, h: 380 }, load: () => import('./qq/QQChat') },
   { id: 'run', title: 'Run', icon: 'run', singleton: true, chrome: 'dialog', help: true, resizable: false, autoSize: true, keepSizeOnMobile: true, defaultSize: { w: 347, h: 178 }, load: () => import('./system/Run') },

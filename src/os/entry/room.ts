@@ -1,3 +1,4 @@
+import { dressAfterHours, RECOVERY_POSITION } from './after-hours'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
@@ -58,12 +59,12 @@ function woodTexture() {
   return map
 }
 
-type Hit = { node: T.Object3D; kind: 'key' | 'mouse' | 'power' | 'screen'; value: string; pressed: boolean; amount: number }
-export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: AbortSignal; enter: () => void; sound: (kind: 'key' | 'mouse' | 'power') => void; lost: () => void }) {
+type Hit = { node: T.Object3D; kind: 'key' | 'mouse' | 'power' | 'screen' | 'globe'; value: string; pressed: boolean; amount: number }
+export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: AbortSignal; enter: () => void; sound: (kind: 'key' | 'mouse' | 'power', label?: string) => void; lost: () => void }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false })
   const world = new T.Scene()
-  world.background = new T.Color('#40403c'); world.fog = new T.FogExp2('#44443f', .012)
-  const camera = new T.PerspectiveCamera(25.36, 1, .045, 190)
+  world.background = new T.Color('#3e332d'); world.fog = new T.FogExp2('#41352c', .012)
+  const camera = new T.PerspectiveCamera(27.35, 1, .045, 190)
   const original = new T.Vector3(-4.35, 7.35, 14.1)
   const target = new T.Vector3(-.27, 1.46, .28)
   const centerGlass = new T.Vector3(-1.31, 2.03, 1.17)
@@ -96,23 +97,25 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
   const envGen = new T.PMREMGenerator(renderer)
   const room = new RoomEnvironment()
   const env = envGen.fromScene(room, .025, .1, 100)
-  room.dispose(); envGen.dispose(); world.environment = env.texture; world.environmentIntensity = .42
+  room.dispose(); envGen.dispose(); world.environment = env.texture; world.environmentIntensity = .36
   cleanups.push(() => env.dispose())
   const boot = bootTexture(), wood = woodTexture()
   cleanups.push(() => {boot.map.dispose(); wood.dispose()})
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap
   renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true
-  const ambient = new T.HemisphereLight('#e7edf6', '#9a7358', .8); world.add(ambient)
-  const light = new T.DirectionalLight('#fff2db', 2.0)
+  const ambient = new T.HemisphereLight('#e0d3bf', '#826044', .62); world.add(ambient)
+  const crtBounce = new T.PointLight('#a9c3ff',1.1,4,2); crtBounce.position.set(-1.24,1.61,1.66); world.add(crtBounce)
+  const light = new T.DirectionalLight('#ffdec0', 1.72)
   light.position.set(-5, 9, 6); light.castShadow = true
   light.shadow.mapSize.set(2048, 2048)
   Object.assign(light.shadow.camera, {left:-7,right:7,top:7,bottom:-7,near:.4,far:26})
   light.shadow.normalBias = .022; light.shadow.bias = -.00034; light.shadow.radius = 3
   world.add(light)
-  const rim = new T.DirectionalLight('#ffecd9', 1.1); rim.position.set(4,6,-5); world.add(rim)
+  const rim = new T.DirectionalLight('#b7c8ea', .72); rim.position.set(4,6,-5); world.add(rim)
   const floor = new T.Mesh(new T.PlaneGeometry(250,250), new T.MeshStandardMaterial({ color:'#22221f', roughness:.95 }))
-  floor.rotation.x = -Math.PI * .5; floor.position.y = -1.93; floor.receiveShadow = true; world.add(floor)
+  floor.rotation.x = -Math.PI * .5; floor.position.y = -1.93; // The floor is not a receiver for the desktop light. No hardware silhouettes below the slab.
+  floor.receiveShadow = false; world.add(floor)
   // Soft contact shadows supplement the realtime directional shadow at the feet.
   const stamp = document.createElement('canvas'); stamp.width = stamp.height = 128
   const pen = stamp.getContext('2d')!
@@ -121,17 +124,24 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
   pen.fillStyle = falloff; pen.fillRect(0,0,128,128)
   const shadeMap = new T.CanvasTexture(stamp); shadeMap.colorSpace = T.SRGBColorSpace
   cleanups.push(() => shadeMap.dispose())
-  for (const [x,z,w,h,opacity] of [[-1.31,-.12,3.7,3.2,.88],[1.56,-.25,2.5,3.65,.8],[-.65,2.56,5.2,2.1,.65],[2.48,2.29,1.24,1.65,.58]]) {
+  for (const [x,z,w,h,opacity] of [[-3.75,1.65,.95,.82,.74],[4.23,-.80,1.15,1.19,.72],[RECOVERY_POSITION.x,RECOVERY_POSITION.z,1.27,1.13,.54],[-4.51,1.93,.66,.65,.68],[5.23,.79,2.37,2.04,.52],[-1.31,-.12,3.7,3.2,.88],[1.56,-.25,2.5,3.65,.8],[-.65,2.56,5.2,2.1,.65],[2.48,2.29,1.24,1.65,.58]]) {
     const contact = new T.Mesh(new T.PlaneGeometry(w,h), new T.MeshBasicMaterial({map:shadeMap,transparent:true,opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}))
     contact.rotation.x = -Math.PI / 2; contact.position.set(x,.006,z); world.add(contact)
   }
+  const { earth, root: dressing, dispose: disposeDressing } = dressAfterHours(world, () => { renderer.shadowMap.needsUpdate = true; invalidate() })
+  cleanups.push(disposeDressing)
+  const globeHit: Hit = {node:earth,kind:'globe',value:'',pressed:false,amount:0}
+  hits.push(earth); hitMap.set(earth,globeHit)
+  const globeOccluders: T.Mesh[] = []
+  dressing.traverse(obj => { if (obj instanceof T.Mesh && obj !== earth) globeOccluders.push(obj) })
   const screenMat = new T.MeshPhysicalMaterial({ color:'#dce4e9', map:boot.map, emissive:'#ffffff', emissiveMap:boot.map, emissiveIntensity:.38, roughness:.44, clearcoat:.18, clearcoatRoughness:.25, metalness:0, side:T.DoubleSide })
   model.traverse(obj => {
     if (obj.userData.control) controls.push({node:obj,kind:obj.userData.control,value:obj.userData.value,pressed:false,amount:0})
     if (!(obj instanceof T.Mesh)) return
     const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material
     if (mat.name === 'Smoked oak desktop') { mat.map = wood; mat.color.set('#bbae9b'); mat.roughness = .57 }
-    if (mat.name !== 'Pad printed charcoal') obj.receiveShadow = true
+    globeOccluders.push(obj)
+    obj.receiveShadow = mat.name !== 'Pad printed charcoal' && !obj.name.startsWith('Desk lower')
     if (!obj.name.startsWith('Desk') && !obj.name.startsWith('Legend')) obj.castShadow = true
     // The screen texture is on the actual curved glass UVs; the dark plastic lip occludes it normally.
     if (obj.userData.control === 'screen') { obj.material = screenMat; mat.dispose() }
@@ -139,13 +149,13 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
   for (const control of controls) control.node.traverse(part => { if (part instanceof T.Mesh) {hits.push(part); hitMap.set(part, control)} })
 
   let yaw = 0, pitch = 0, yawGoal = 0, pitchGoal = 0, hoverX = 0, hoverY = 0
-  let last = 0, clock = 0, bootAt = -1, drawnTicks = -1
+  let last = 0, clock = 0, bootAt = -1, drawnTicks = -1, spin = 0
   const spherical = new T.Spherical(), cast = new T.Raycaster(), ndc = new T.Vector2(), look = new T.Vector3()
   const from = new T.Vector3(), fromLook = new T.Vector3(), pathPoint = new T.Vector3()
   const approach = centerGlass.clone().add(new T.Vector3(-.14, .29, 6.6))
   const arrive = centerGlass.clone().add(new T.Vector3(0, 0, 2.65))
   const root = canvas.parentElement!
-  let drag: { id: number; x: number; y: number; yaw: number; pitch: number; moved: boolean; hit?: Hit } | undefined
+  let drag: { id: number; x: number; y: number; yaw: number; pitch: number; moved: boolean; globeAngle: number; hit?: Hit } | undefined
   const settle = (value: number, goal: number, dt: number, speed: number) => value + (goal - value) * (1 - Math.exp(-dt * speed))
   const sample = (e: PointerEvent) => {
     const bounds = canvas.getBoundingClientRect()
@@ -154,10 +164,13 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
   const pick = () => {
     cast.setFromCamera(ndc, camera)
     const hit = cast.intersectObjects(hits, false)[0]
+    if (hit?.object === earth && cast.intersectObjects(globeOccluders, false).some(o => o.distance < hit.distance)) return
     return hit ? hitMap.get(hit.object) : undefined
   }
   const moveCamera = () => {
-    spherical.set(originOrbit.radius * (camera.aspect < 1.15 ? 1 + (1.15 - camera.aspect) * 1.06 : 1), originOrbit.phi + pitch, originOrbit.theta + yaw)
+    // Fit the whole desk on portrait screens, not just the monitor and tower.
+    const fit = Math.max(1, 1 + (1.15 - camera.aspect) * 1.06, 1.19 / Math.max(camera.aspect, .32))
+    spherical.set(originOrbit.radius * fit, originOrbit.phi + pitch, originOrbit.theta + yaw)
     camera.position.setFromSpherical(spherical).add(target); look.copy(target); camera.lookAt(look)
   }
   const resize = () => {
@@ -190,11 +203,16 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
     }
     for (const c of controls) {
       if (c.kind === 'screen') continue
-      const depth = c.kind === 'key' ? .057 : c.kind === 'mouse' ? .027 : .016
+      const depth = c.kind === 'key' ? .057 : .016
       c.amount = settle(c.amount,c.pressed ? depth : 0,dt,c.pressed ? 34 : 19)
       if (c.kind === 'power') c.node.position.z = -c.amount
       else c.node.position.y = -c.amount
       more ||= Math.abs(c.amount-(c.pressed ? depth : 0)) > .0005
+    }
+    if (bootAt < 0 && Math.abs(spin) > .025) {
+      earth.rotation.y += spin * dt
+      spin *= Math.exp(-dt * 2.2)
+      more = true
     }
     renderer.render(world,camera)
     if (more) invalidate()
@@ -209,9 +227,10 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
     if (bootAt >= 0 || drag || (e.button !== 0 && e.button !== 2)) return
     sample(e); const hit = pick()
     if (e.button === 2 && hit?.kind !== 'mouse') return
-    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,yaw:yawGoal,pitch:pitchGoal,moved:false,hit}
+    drag = {id:e.pointerId,x:e.clientX,y:e.clientY,yaw:yawGoal,pitch:pitchGoal,moved:false,globeAngle:earth.rotation.y,hit}
     canvas.setPointerCapture(e.pointerId)
-    if (hit && hit.kind !== 'screen') {hit.pressed = true; events.sound(hit.kind)}
+    if (hit?.kind === 'globe') spin = 0
+    else if (hit && hit.kind !== 'screen') {hit.pressed = true; events.sound(hit.kind, hit.value)}
     invalidate()
   })
   listen('pointermove', e => {
@@ -227,6 +246,11 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
         if (drag.hit) drag.hit.pressed = false
         hoverX = hoverY = 0; canvas.dataset.dragging = 'true'
         const unit = Math.min(canvas.clientWidth,canvas.clientHeight)
+        if (drag.hit?.kind === 'globe') {
+          earth.rotation.y = drag.globeAngle + dx / 48
+          invalidate()
+          return
+        }
         yawGoal = T.MathUtils.clamp(drag.yaw-dx/unit*2.45,-.82,1.11)
         pitchGoal = T.MathUtils.clamp(drag.pitch-dy/unit*1.45,-.30,.22)
       }
@@ -237,6 +261,7 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
     if (!drag || drag.id !== e.pointerId) return
     const hit = drag.moved ? undefined : drag.hit
     release(e.pointerId)
+    if (hit?.kind === 'globe') spinGlobe()
     if (hit && (hit.kind === 'screen' || hit.kind === 'power' || hit.kind === 'key' && hit.value === 'Enter')) events.enter()
   })
   listen('pointercancel', e => release(e.pointerId))
@@ -245,8 +270,10 @@ export async function mountRoom(canvas: HTMLCanvasElement, events: { signal: Abo
   listen('contextmenu', e => e.preventDefault())
   const lost = () => { dispose(); events.lost() }; canvas.addEventListener('webglcontextlost',lost); cleanups.push(() => canvas.removeEventListener('webglcontextlost',lost))
   resize(); cancelAnimationFrame(frame); draw(performance.now())
+  function spinGlobe() { if (bootAt < 0) { spin = 5.1; invalidate() } }
   return {
     dispose,
+    spinGlobe,
     reset() { yawGoal=pitchGoal=hoverX=hoverY=0; invalidate() },
     boot() { if (bootAt < 0) {bootAt=Math.max(clock,performance.now()); from.copy(camera.position); fromLook.copy(look); release(); invalidate()} },
     key(label: string) { const c = controls.find(v => v.kind === 'key' && v.value === label); if (!c || bootAt >= 0) return; c.amount=.046; invalidate() },
