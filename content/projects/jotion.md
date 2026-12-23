@@ -3,7 +3,7 @@ title: "Jotion"
 description: "A Notion clone with real-time editing and collaboration"
 tags: ["Next.js", "React", "TypeScript", "Tailwind CSS"]
 github: "https://github.com/lewismessthecode/jotion"
-order: 5
+order: 8
 ---
 
 A full-featured note-taking clone application inspired by Notion:

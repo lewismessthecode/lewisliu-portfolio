@@ -49,7 +49,7 @@ test('parseGitHubUrl parses user profiles and repositories cleanly', () => {
 })
 
 test('isKnownFrameBlockedHost flags frame-blocked domains and allows embeddable sites', () => {
-  assert.equal(isKnownFrameBlockedHost('https://github.com/lewismessthecode/trove'), true)
+  assert.equal(isKnownFrameBlockedHost('https://github.com/lewismessthecode/binna-ios'), true)
   assert.equal(isKnownFrameBlockedHost('https://www.google.com/search?q=test'), true)
   assert.equal(isKnownFrameBlockedHost('https://bioinfoflow.com/'), false)
   assert.equal(isKnownFrameBlockedHost('about:home'), false)
@@ -57,10 +57,10 @@ test('isKnownFrameBlockedHost flags frame-blocked domains and allows embeddable 
 
 test('findMatchingProject locates local project entries by owner/repo', () => {
   const projects = [
-    { title: 'Bioinfoflow', description: 'Bio', tags: [], body: '', github: 'https://github.com/lewismessthecode/BioinfoFlow' },
+    { title: 'BioinfoFlow', description: 'Bio', tags: [], body: '', github: 'https://github.com/lewismessthecode/BioinfoFlow' },
   ]
   const match = findMatchingProject(projects, 'lewismessthecode', 'bioinfoflow')
-  assert.equal(match?.title, 'Bioinfoflow')
+  assert.equal(match?.title, 'BioinfoFlow')
 })
 
 test('generateQQReply provides nostalgic contextual replies for classic buddies', () => {

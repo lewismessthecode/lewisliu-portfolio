@@ -1,5 +1,5 @@
 ---
-title: "Bioinfoflow"
+title: "BioinfoFlow"
 description: "A local agent workspace for bioinformatics workflows."
 tags: ["AI agents", "Bioinformatics", "Workflows"]
 github: "https://github.com/lewismessthecode/BioinfoFlow"
