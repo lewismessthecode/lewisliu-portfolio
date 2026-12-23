@@ -3,7 +3,7 @@ title: "Folio"
 description: "A local reading library for saved X Articles."
 tags: ["macOS", "Reading", "Local-first"]
 github: "https://github.com/lewismessthecode/folio-reader"
-order: 8
+order: 4
 featuredOrder: 4
 image: "/projects/folio.webp"
 ---

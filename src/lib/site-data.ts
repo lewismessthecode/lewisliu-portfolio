@@ -41,13 +41,13 @@ export async function getSiteData(): Promise<SiteData> {
     about: `  ${profile.name}\n\n  ${profile.bio}`,
     skills: [
       { category: 'AI / LLM / Agents', items: ['Agent runtime', 'Agent harness', 'Evaluation', 'RAG'] },
-      { category: 'Bioinformatics', items: ['Nextflow', 'WDL', 'Snakemake', 'NGS workflows', 'Variant interpretation'] },
       { category: 'Software', items: ['Python', 'FastAPI', 'TypeScript', 'React', 'Docker', 'Linux'] },
+      { category: 'Desktop & mobile', items: ['SwiftUI', 'Tauri', 'Electron', 'macOS', 'iOS'] },
     ],
     projects,
     garden,
     contact: { email: profile.email, github: profile.github, twitter: profile.twitter },
-    resume: `  ${profile.name}\n  ${profile.role}\n\n  EXPERIENCE\n  ──────────\n  Previously at BGI Genomics (深圳华大基因)\n  Software and bioinformatics engineering\n\n  SELECTED PROJECTS\n  ─────────────────\n${projects
+    resume: `  ${profile.name}\n  ${profile.role}\n\n  EXPERIENCE\n  ──────────\n  Software and AI product engineering\n  Full-stack, AI-native tools and indie products\n\n  SELECTED PROJECTS\n  ─────────────────\n${projects
       .filter((project) => project.featuredOrder !== undefined)
       .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
       .map((project) => `  ${project.title} — ${project.description}`)

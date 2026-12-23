@@ -1,8 +1,8 @@
 export const profile = {
   name: 'Lewis Liu',
-  role: 'Software engineering · Bioinformatics',
-  description: 'I build BioinfoFlow, Trove, Loadout, and Folio. Previously at BGI.',
-  bio: 'Building BioinfoFlow, Trove, Loadout, and Folio. Previously at BGI.',
+  role: 'Software & AI Product Engineer',
+  description: 'I build BioinfoFlow, Binna, Loadout, and Folio.',
+  bio: 'Building BioinfoFlow, Binna, Loadout, and Folio.',
   email: 'lewis.o.liu@gmail.com',
   github: 'lewismessthecode',
   twitter: 'leeeewisliu',

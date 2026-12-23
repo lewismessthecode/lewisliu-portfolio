@@ -3,7 +3,7 @@ title: "Claude Code Bible"
 description: "An architectural analysis of Claude Code's agent system"
 tags: ["AI Agent", "LLM", "Open Source", "Documentation"]
 github: "https://github.com/lewismessthecode/claude-code-bible"
-order: 2
+order: 5
 date: 2026-03-31
 ---
 
