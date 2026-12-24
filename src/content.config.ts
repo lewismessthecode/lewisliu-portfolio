@@ -13,6 +13,20 @@ const projects = defineCollection({
     featuredOrder: z.number().optional(),
     image: z.string().optional(),
     date: z.coerce.date().optional(),
+    year: z.union([z.number(), z.string()]).optional(),
+    status: z.string().optional(),
+    role: z.string().optional(),
+    highlights: z.array(z.string()).optional(),
+    media: z
+      .array(
+        z.object({
+          src: z.string(),
+          alt: z.string(),
+          kind: z.enum(['image', 'video', 'gif']).optional(),
+          poster: z.string().optional(),
+        }),
+      )
+      .optional(),
   }),
 })
 
