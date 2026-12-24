@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { isKnownFrameBlockedHost, parseGitHubUrl } from '../../lib/github-viewer'
 import { profile } from '../../lib/profile'
+import { displayLewisUrl, HOME_LEWIS_URL, lewisUrlFromPath, normalizeLewisInput, pathFromLewisUrl } from '../../lib/site-routes'
 import { projectSlug } from '../../os/fs/tree'
 import { iconSrc } from '../../os/icons/icons'
 import { useOs, type AppProps } from '../../os/kernel'
@@ -11,7 +12,7 @@ import GoogleHome from './GoogleHome'
 import { useSettings } from '../../os/kernel'
 import './iexplore.css'
 
-const HOME = 'lewis://home'
+const HOME = HOME_LEWIS_URL
 
 function pageTitle(url: string, os: ReturnType<typeof useOs>): string {
   if (url === HOME) return `${profile.name}'s Home Page`
@@ -24,25 +25,28 @@ function pageTitle(url: string, os: ReturnType<typeof useOs>): string {
 }
 
 function displayUrl(url: string): string {
-  if (url === HOME) return 'http://www.lewisliu.space/'
-  if (url.startsWith('lewis://projects/')) return `http://www.lewisliu.space/projects/${url.slice(17)}.htm`
-  if (url === 'lewis://search') return 'http://search.lewisliu.space/'
-  return url
+  return displayLewisUrl(url)
 }
 
 function normalizeInput(raw: string): string {
-  const v = raw.trim()
-  if (!v) return HOME
-  if (/^lewis:\/\//.test(v)) return v
-  const internal = /^(?:https?:\/\/)?(?:www\.)?lewisliu\.space\/?(.*)$/i.exec(v)
-  if (internal) {
-    const rest = internal[1]
-    const project = /^projects\/([\w-]+)\.htm$/.exec(rest)
-    return project ? `lewis://projects/${project[1]}` : HOME
-  }
-  if (/^https?:\/\//i.test(v)) return v
-  if (/^[\w-]+(\.[\w-]+)+/.test(v)) return `http://${v}`
-  return `lewis://search?q=${encodeURIComponent(v)}`
+  return normalizeLewisInput(raw)
+}
+
+function currentBrowserPath() {
+  return window.location.pathname.replace(/\/+$/, '') || '/'
+}
+
+function canSyncBrowserPath() {
+  const path = currentBrowserPath()
+  return path === '/' || path.startsWith('/projects/')
+}
+
+function syncBrowserPath(url: string, mode: 'push' | 'replace') {
+  const path = pathFromLewisUrl(url)
+  if (!path || typeof window === 'undefined' || !canSyncBrowserPath()) return
+  if (currentBrowserPath() === path) return
+  if (mode === 'replace') window.history.replaceState({ lewis: url }, '', path)
+  else window.history.pushState({ lewis: url }, '', path)
 }
 
 export default function IExplore({ win, active }: AppProps) {
@@ -65,6 +69,19 @@ export default function IExplore({ win, active }: AppProps) {
     }
     setHistory((h) => [...h.slice(0, at + 1), next])
     setAt((a) => a + 1)
+    syncBrowserPath(next, 'push')
+  }
+
+  const travel = (delta: number) => {
+    const nextAt = at + delta
+    const next = history[nextAt]
+    if (!next) return
+    if (pathFromLewisUrl(url) && pathFromLewisUrl(next) && canSyncBrowserPath()) {
+      window.history.go(delta)
+      return
+    }
+    setAt(nextAt)
+    syncBrowserPath(next, 'replace')
   }
 
   // External "open this URL" requests (desktop shortcuts, Start ▸ Favorites, Run…).
@@ -86,6 +103,30 @@ export default function IExplore({ win, active }: AppProps) {
     return () => window.clearTimeout(id)
   }, [url, reload, os, win.id])
 
+  // Align the first paint with the real URL without adding a history entry.
+  useEffect(() => {
+    syncBrowserPath(start, 'replace')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // Keep IE history aligned with the real browser Back/Forward buttons.
+  useEffect(() => {
+    const onPop = () => {
+      const next = lewisUrlFromPath(window.location.pathname)
+      setHistory((entries) => {
+        const index = entries.lastIndexOf(next)
+        if (index >= 0) {
+          setAt(index)
+          return entries
+        }
+        setAt(entries.length)
+        return [...entries, next]
+      })
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+
   // Intercept clicks on internal links inside page content (including the server-rendered home page).
   const onContentClick = (event: React.MouseEvent) => {
     const a = (event.target as Element).closest('a')
@@ -106,6 +147,11 @@ export default function IExplore({ win, active }: AppProps) {
     } else if (href.startsWith('#')) {
       event.preventDefault()
       contentRef.current?.querySelector(href)?.scrollIntoView({ block: 'start' })
+    } else if (href === '/resume' || href.startsWith('/resume?')) {
+      return
+    } else if (href.startsWith('/projects/') || href === '/') {
+      event.preventDefault()
+      navigate(lewisUrlFromPath(href.split('?')[0] ?? href))
     } else if (/^https?:/.test(href) && parseGitHubUrl(href)) {
       event.preventDefault()
       navigate(href)
@@ -139,19 +185,20 @@ export default function IExplore({ win, active }: AppProps) {
             label: 'F&avorites',
             items: [
               { label: 'My Portfolio', icon: 'globe', onSelect: () => navigate(HOME) },
+              { label: 'Résumé', icon: 'globe', onSelect: () => window.location.assign('/resume') },
               { label: 'GitHub', icon: 'globe', onSelect: () => navigate(`https://github.com/${profile.github}`) },
               'sep',
               ...os.data.projects.slice(0, 8).map((p) => ({ label: p.title, icon: 'globe', onSelect: () => navigate(`lewis://projects/${projectSlug(p.title)}`) })),
             ],
           },
           { label: '&Tools', items: [{ label: 'Internet &选项...', onSelect: () => os.launch('ieoptions') }, { label: 'Lewis Search 首页', onSelect: () => navigate('lewis://google') }] },
-          { label: '&Help', items: [{ label: '&About Internet Explorer', onSelect: () => void os.msgBox({ title: 'About Internet Explorer', icon: 'info', text: 'Lewis98 Internet Explorer\nVersion 5.00.2614.3500\n\nCipher Strength: 128-bit\nProduct ID: LEWIS-1998-0815' }) }] },
+          { label: '&Help', items: [{ label: '&About Internet Explorer', onSelect: () => void os.msgBox({ title: 'About Internet Explorer', icon: 'info', text: 'Lewis 2000 Internet Explorer\nVersion 5.00.2614.3500\n\nCipher Strength: 128-bit\nProduct ID: LEWIS-1998-0815' }) }] },
         ]}
       />
       <div className="toolbar ie-toolbar">
         <div className="toolbar-grip" />
-        <IeBtn icon="back" label="Back" disabled={at === 0} onClick={() => setAt(at - 1)} />
-        <IeBtn icon="forward" label="Forward" disabled={at >= history.length - 1} onClick={() => setAt(at + 1)} />
+        <IeBtn icon="back" label="Back" disabled={at === 0} onClick={() => travel(-1)} />
+        <IeBtn icon="forward" label="Forward" disabled={at >= history.length - 1} onClick={() => travel(1)} />
         <IeBtn icon="stop" label="Stop" disabled={!loading} onClick={() => setLoading(false)} />
         <IeBtn icon="refresh" label="Refresh" onClick={() => setReload((r) => r + 1)} />
         <IeBtn icon="home" label="Home" onClick={() => navigate(homePage)} />
@@ -215,7 +262,7 @@ function IeBtn({ icon, label, disabled, onClick }: { readonly icon: string; read
 function ProjectPage({ slug, onNavigate }: { readonly slug: string; readonly onNavigate: (url: string) => void }) {
   const os = useOs()
   const project = os.data.projects.find((p) => projectSlug(p.title) === slug)
-  if (!project) return <CannotDisplay url={`http://www.lewisliu.space/projects/${slug}.htm`} />
+  if (!project) return <CannotDisplay url={`https://lewisliu.space/projects/${slug}`} />
   const index = os.data.projects.indexOf(project)
   const prev = os.data.projects[index - 1]
   const next = os.data.projects[index + 1]
@@ -260,8 +307,8 @@ function ProjectPage({ slug, onNavigate }: { readonly slug: string; readonly onN
       </div>
       <hr />
       <p className="ie-pager">
-        {prev ? <a href="#" data-open={`lewis://projects/${projectSlug(prev.title)}`}>&laquo; {prev.title}</a> : <span />}
-        {next && <a href="#" data-open={`lewis://projects/${projectSlug(next.title)}`}>{next.title} &raquo;</a>}
+        {prev ? <a href={`/projects/${projectSlug(prev.title)}`} data-open={`lewis://projects/${projectSlug(prev.title)}`}>&laquo; {prev.title}</a> : <span />}
+        {next && <a href={`/projects/${projectSlug(next.title)}`} data-open={`lewis://projects/${projectSlug(next.title)}`}>{next.title} &raquo;</a>}
       </p>
     </article>
   )
@@ -287,9 +334,9 @@ function SearchPage({ query }: { readonly query: string }) {
       <ol>
         {hits.map((p) => (
           <li key={p.title}>
-            <a href="#" data-open={`lewis://projects/${projectSlug(p.title)}`}>{p.title}</a> &mdash; {p.description}
+            <a href={`/projects/${projectSlug(p.title)}`} data-open={`lewis://projects/${projectSlug(p.title)}`}>{p.title}</a> &mdash; {p.description}
             <br />
-            <small className="ie-search-url">www.lewisliu.space/projects/{projectSlug(p.title)}.htm</small>
+            <small className="ie-search-url">lewisliu.space/projects/{projectSlug(p.title)}</small>
           </li>
         ))}
       </ol>

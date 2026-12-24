@@ -28,14 +28,10 @@ const updated = new Date().toLocaleDateString('en-US', { year: 'numeric', month:
         <li><a href="#more">More Projects</a></li>
         <li><a href="#about">About Me</a></li>
         <li><a href="#contact">Contact</a></li>
-        <li><a href="/resume" data-app="wordpad">Résumé</a></li>
+        <li><a href="/resume">Résumé</a></li>
         {data.garden.length > 0 && <li><a href="/terminal?cmd=garden" data-path="C:\My Documents\Writing">Writing</a></li>}
         <li><a href="#" data-app="qq">Guestbook (QQ)</a></li>
       </ul>
-      <div class="hp-counter" aria-label="Visitor counter">
-        <span>You are visitor #</span>
-        <b>001998</b>
-      </div>
       <div class="hp-badge">Made with<br /><b>Notepad</b></div>
       <div class="hp-badge hp-badge--alt">Lewis 2000<br /><b>COMPATIBLE</b></div>
     </nav>
@@ -53,12 +49,12 @@ const updated = new Date().toLocaleDateString('en-US', { year: 'numeric', month:
         {featured.map((project) => (
           <article class="hp-project">
             {project.image && (
-              <a class="hp-shot" href={project.github ?? project.demo} target="_blank" rel="noopener noreferrer" data-open={`lewis://projects/${projectSlug(project.title)}`}>
+              <a class="hp-shot" href={`/projects/${projectSlug(project.title)}`} data-open={`lewis://projects/${projectSlug(project.title)}`}>
                 <img src={project.image} alt={`${project.title} screenshot`} loading="lazy" decoding="async" />
               </a>
             )}
             <div class="hp-project-text">
-              <h3><a href={project.github ?? project.demo} data-open={`lewis://projects/${projectSlug(project.title)}`}>{project.title}</a></h3>
+              <h3><a href={`/projects/${projectSlug(project.title)}`} data-open={`lewis://projects/${projectSlug(project.title)}`}>{project.title}</a></h3>
               <p>{project.description}</p>
               <p class="hp-tags">{project.tags.join(' · ')}</p>
               <p class="hp-links">
@@ -77,7 +73,7 @@ const updated = new Date().toLocaleDateString('en-US', { year: 'numeric', month:
             <tbody>
               {others.map((project) => (
                 <tr>
-                  <td><a href={project.github ?? project.demo} data-open={`lewis://projects/${projectSlug(project.title)}`}>{project.title}</a></td>
+                  <td><a href={`/projects/${projectSlug(project.title)}`} data-open={`lewis://projects/${projectSlug(project.title)}`}>{project.title}</a></td>
                   <td>{project.description}</td>
                 </tr>
               ))}
@@ -104,7 +100,6 @@ const updated = new Date().toLocaleDateString('en-US', { year: 'numeric', month:
       </section>
       <hr />
       <footer class="hp-foot">
-        <p>[ <a href="#">&laquo; Prev</a> | <b>Lewis Webring</b> | <a href="#">Next &raquo;</a> ]</p>
         <p>&copy; 1998&ndash;{new Date().getFullYear()} {profile.name}. All rights reserved.</p>
       </footer>
     </main>

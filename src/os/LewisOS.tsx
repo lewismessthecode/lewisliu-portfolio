@@ -9,6 +9,7 @@ import { useTTPlayerEngine } from '../lib/use-ttplayer-engine'
 import RetroPc from './entry/RetroPc'
 import { createFs, parentOf, type FsNode } from './fs/fs'
 import { buildTree } from './fs/tree'
+import { homeWindowRect } from './home-rect'
 import { gridToDataUri } from './icons/pixel'
 import { associationFor, OsContext, runCloseGuard, type MsgBoxOptions, type Os } from './kernel'
 import { PlayerContext } from './player'
@@ -24,11 +25,12 @@ import { createWm } from './wm/store'
 import WindowLayer from './wm/WindowLayer'
 
 const BOOTED_KEY = 'l98.booted'
-const HOME_RECT = { x: 168, y: 12, w: 820, h: 600 }
+const HOME_URL = 'lewis://home'
 
 export default function LewisOS({
   data,
   showPc = false,
+  initialUrl = HOME_URL,
   startupFile,
   tracks,
   resumePages,
@@ -36,17 +38,19 @@ export default function LewisOS({
 }: {
   readonly data: SiteData
   readonly showPc?: boolean
+  readonly initialUrl?: string
   readonly startupFile?: string
   readonly tracks: readonly Track[]
   readonly resumePages: { readonly en: string; readonly zh: string }
   readonly children?: ReactNode
 }) {
+  const homeSized = useRef(false)
   const [kernel] = useState(() => {
     const wm = createWm((id) => APP_MAP[id])
     const fs = createFs(buildTree(data, tracks))
     const settings = createSettings()
     // The browser showing the portfolio is open from the first (server-rendered) paint.
-    wm.open('iexplore', { props: { url: 'lewis://home' }, rect: HOME_RECT })
+    wm.open('iexplore', { props: { url: initialUrl }, rect: homeWindowRect(1280, 800) })
     return { wm, fs, settings }
   })
   const settings = useStore(kernel.settings)
@@ -128,6 +132,14 @@ export default function LewisOS({
     return api
   }, [kernel, data, tracks, resumePages, children, sound])
 
+  const fitHomeWindow = useCallback(() => {
+    const deskSize = kernel.wm.getState().desk
+    const ie = kernel.wm.findByApp('iexplore')[0]
+    if (!ie || ie.state !== 'normal' || deskSize.w <= 768) return
+    kernel.wm.setRect(ie.id, homeWindowRect(deskSize.w, deskSize.h))
+    homeSized.current = true
+  }, [kernel])
+
   // MsgBox apps resolve their promise through this global hook; __l98 is a debugging handle.
   useEffect(() => {
     ;(window as unknown as { __l98?: Os }).__l98 = os
@@ -148,9 +160,6 @@ export default function LewisOS({
     } catch {
       /* ignore */
     }
-    // Count the visit (the prank fires on every 5th one, at most once per session).
-    const st = kernel.settings.getState()
-    kernel.settings.setState({ prankVisits: (st.prankVisits ?? 0) + 1 })
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (!showPc && !booted && !reduced) setPhase('splash')
     document.documentElement.removeAttribute('data-boot')
@@ -168,7 +177,7 @@ export default function LewisOS({
     if (cmd || window.location.pathname.replace(/\/$/, '') === '/terminal') kernel.wm.open('dos', { props: { cmd } })
   }, [phase, kernel])
 
-  // Desktop size → window manager.
+  // Desktop size → window manager, then stretch the portfolio browser to the desk.
   useEffect(() => {
     const el = deskRef.current
     if (!el) return
@@ -176,10 +185,11 @@ export default function LewisOS({
     const ro = new ResizeObserver(() => {
       kernel.wm.setDesk(el.clientWidth, el.clientHeight)
       setDeskHeight(el.clientHeight)
+      if (!homeSized.current) fitHomeWindow()
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [kernel])
+  }, [kernel, fitHomeWindow])
 
   // QQ side effects.
   useEffect(() => {
@@ -202,23 +212,6 @@ export default function LewisOS({
       },
     })
   }, [kernel])
-
-  // The 2000s "virus" prank: every fifth visit, once per session, a few seconds after boot.
-  useEffect(() => {
-    if (phase !== 'on') return
-    const s = kernel.settings.getState()
-    if (!s.prank) return
-    try {
-      if (sessionStorage.getItem('l98.prankSeen') === '1') return
-      sessionStorage.setItem('l98.prankSeen', '1')
-    } catch {
-      /* ignore */
-    }
-    // Roughly one visit in three (still at most once per session).
-    if ((s.prankVisits ?? 0) % 5 !== 0 && Math.random() > 0.33) return
-    const timer = window.setTimeout(() => setPrank(true), 4200)
-    return () => window.clearTimeout(timer)
-  }, [phase, kernel])
 
   // Screen saver idle timer.
   useEffect(() => {
@@ -266,9 +259,15 @@ export default function LewisOS({
 
   const [pendingChoice, setPendingChoice] = useState<ShutdownChoice>('shutdown')
 
+  const openHomeBrowser = () => {
+    homeSized.current = false
+    kernel.wm.open('iexplore', { props: { url: HOME_URL }, rect: homeWindowRect(kernel.wm.getState().desk.w, kernel.wm.getState().desk.h) })
+    fitHomeWindow()
+  }
+
   const powerOn = () => {
     kernel.wm.closeAll()
-    kernel.wm.open('iexplore', { props: { url: 'lewis://home' }, rect: HOME_RECT })
+    openHomeBrowser()
     setPhase('splash')
   }
 
@@ -276,7 +275,7 @@ export default function LewisOS({
     if (pendingChoice === 'restart') powerOn()
     else if (pendingChoice === 'logoff') {
       kernel.wm.closeAll()
-      kernel.wm.open('iexplore', { props: { url: 'lewis://home' }, rect: HOME_RECT })
+      openHomeBrowser()
       setPhase('on')
       sound('startup')
     } else setPhase('off')

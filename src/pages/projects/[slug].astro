@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content'
+import Site from '../../os/Site.astro'
+import { projectSlug } from '../../os/fs/tree'
+import { profile } from '../../lib/profile'
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects')
+  return projects.map((entry) => {
+    const slug = projectSlug(entry.data.title)
+    return {
+      params: { slug },
+      props: {
+        title: `${entry.data.title} · ${profile.name}`,
+        description: entry.data.description,
+        ogImage: `/og/${slug}.webp`,
+        initialUrl: `lewis://projects/${slug}`,
+      },
+    }
+  })
+}
+
+const { title, description, ogImage, initialUrl } = Astro.props
+---
+<Site showPc={false} title={title} description={description} ogImage={ogImage} ogType="article" initialUrl={initialUrl} />

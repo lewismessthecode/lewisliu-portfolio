@@ -1,0 +1,151 @@
+---
+import enResumeHtml from '../data/resume/resume.en.html?raw'
+import zhResumeHtml from '../data/resume/resume.zh.html?raw'
+import { personJsonLd } from '../lib/person-jsonld'
+import { absoluteUrl, SITE_ORIGIN } from '../lib/site-routes'
+import { profile } from '../lib/profile'
+
+const resumeBody = (html: string) => html.match(/<main>([\s\S]*?)<\/main>/)?.[1].trim() ?? ''
+const pages = {
+  en: resumeBody(enResumeHtml)
+    .replaceAll('href="resume.zh.html"', 'href="/resume?lang=zh" data-resume-lang="zh"')
+    .replaceAll('href="resume.en.html"', 'href="/resume" data-resume-lang="en"'),
+  zh: resumeBody(zhResumeHtml)
+    .replaceAll('href="resume.en.html"', 'href="/resume" data-resume-lang="en"')
+    .replaceAll('href="resume.zh.html"', 'href="/resume?lang=zh" data-resume-lang="zh"'),
+}
+const title = 'Lewis Liu · Resume'
+const description = 'Resume of Lewis Liu, with English and Chinese versions and PDF download.'
+const canonicalUrl = `${SITE_ORIGIN}/resume`
+const jsonLd = JSON.stringify(personJsonLd())
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#3a6ea5" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="profile" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={absoluteUrl('/og/home.webp')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" set:html={jsonLd} />
+    <style>
+      :root { --ink: #1a1a1a; --mute: #555; --line: #d4d4d4; --bg: #fff; --bar: #f4f1ea; }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+        font-size: 16px;
+        line-height: 1.7;
+      }
+      .resume-bar {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 18px;
+        background: var(--bar);
+        border-bottom: 1px solid var(--line);
+      }
+      .resume-bar a, .resume-bar button {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 12px;
+        border: 1px solid #c8c0b0;
+        background: #fff;
+        color: var(--ink);
+        text-decoration: none;
+        font: inherit;
+        cursor: pointer;
+      }
+      .resume-bar nav { display: flex; flex-wrap: wrap; gap: 8px; }
+      .resume-bar .is-current { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+      main { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+      main[hidden] { display: none; }
+      h1 { font-size: 2.4rem; line-height: 1.15; margin: 0 0 .4rem; font-weight: 700; }
+      h1 + p { color: var(--mute); font-size: 1.1rem; margin: 0 0 1rem; }
+      h2 { font-size: .85rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin: 2.6rem 0 1rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+      html[lang='zh-CN'] h2 { letter-spacing: 0; }
+      h3 { font-size: 1.2rem; margin: 1.8rem 0 .2rem; }
+      h3 + p { color: var(--mute); margin: .1rem 0 .3rem; }
+      h4 { font-size: 1rem; margin: 1.4rem 0 .3rem; }
+      p { margin: .5rem 0; }
+      ul { padding-left: 1.2rem; margin: .4rem 0; }
+      li { margin: .25rem 0; }
+      a { color: var(--ink); text-decoration: underline; text-decoration-color: #9a9a9a; text-underline-offset: 2px; }
+      a:hover { text-decoration-color: var(--ink); }
+      code { font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace; font-size: .88em; background: #f3f3f3; padding: .05em .3em; border-radius: 3px; }
+      table { border-collapse: collapse; width: 100%; margin: .6rem 0; font-size: .95rem; }
+      th, td { text-align: left; vertical-align: top; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--line); }
+      th { font-size: .8rem; color: var(--mute); font-weight: 600; }
+      td:first-child { white-space: nowrap; font-weight: 600; padding-right: 1.2rem; }
+      em { font-style: italic; }
+      html[lang='zh-CN'] em { font-style: normal; }
+      @media (max-width: 560px) {
+        main { padding: 28px 18px 56px; }
+        h1 { font-size: 2rem; }
+        td:first-child { white-space: normal; }
+      }
+      @media print { .resume-bar { display: none; } body { font-size: 10.5pt; line-height: 1.6; } main { padding: 0; max-width: none; } }
+    </style>
+  </head>
+  <body>
+    <header class="resume-bar">
+      <a href="/">{profile.name}</a>
+      <nav aria-label="Resume language and download">
+        <a href="/resume" data-resume-lang="en" class="is-current" aria-current="page">English</a>
+        <a href="/resume?lang=zh" data-resume-lang="zh">中文</a>
+        <a id="resume-pdf" href="/resume/lewis-liu-resume-en.pdf" download>PDF</a>
+      </nav>
+    </header>
+    <main id="resume-en" lang="en" set:html={pages.en} />
+    <main id="resume-zh" lang="zh-CN" hidden set:html={pages.zh} />
+    <script is:inline>
+      (function () {
+        var pdf = { en: '/resume/lewis-liu-resume-en.pdf', zh: '/resume/lewis-liu-resume-zh.pdf' }
+        function apply(lang) {
+          var next = lang === 'zh' ? 'zh' : 'en'
+          document.documentElement.lang = next === 'zh' ? 'zh-CN' : 'en'
+          document.getElementById('resume-en').hidden = next !== 'en'
+          document.getElementById('resume-zh').hidden = next !== 'zh'
+          document.getElementById('resume-pdf').href = pdf[next]
+          document.querySelectorAll('[data-resume-lang]').forEach(function (node) {
+            var on = node.getAttribute('data-resume-lang') === next
+            node.classList.toggle('is-current', on)
+            if (on) node.setAttribute('aria-current', 'page')
+            else node.removeAttribute('aria-current')
+          })
+        }
+        function langFromUrl() {
+          return new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en'
+        }
+        apply(langFromUrl())
+        document.addEventListener('click', function (event) {
+          var link = event.target.closest('[data-resume-lang]')
+          if (!link) return
+          event.preventDefault()
+          var lang = link.getAttribute('data-resume-lang')
+          history.replaceState({}, '', lang === 'zh' ? '/resume?lang=zh' : '/resume')
+          apply(lang)
+        })
+        window.addEventListener('popstate', function () { apply(langFromUrl()) })
+      })()
+    </script>
+  </body>
+</html>

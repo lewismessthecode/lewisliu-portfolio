@@ -15,8 +15,6 @@
 .hp-nav-title { margin: 0; font-weight: 700; color: #800000; border-bottom: 1px dotted #800000; }
 .hp-nav ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
 .hp-nav li::before { content: '» '; color: #800000; }
-.hp-counter { display: grid; gap: 2px; font-size: 10px; text-align: center; }
-.hp-counter b { font: 18px/1 'PixelLCD', monospace; letter-spacing: 2px; background: #000; color: #ff3030; padding: 3px 4px; border: 2px inset #c0c0c0; }
 .hp-badge { width: 88px; padding: 2px 0; border: 2px outset #c0c0c0; background: #000080; color: #fff; text-align: center; font: 9px/1.2 Verdana, sans-serif; }
 .hp-badge b { color: #ffff00; font-size: 11px; }
 .hp-badge--alt { background: #3a6ea5; }
@@ -49,5 +47,11 @@
   .hp-badge, .hp-nav-title { display: none; }
   .hp-project { grid-template-columns: 1fr; }
   .hp-head h1 { font-size: 26px; }
+}
+@media (max-width: 768px), (pointer: coarse) {
+  .hp a, .hp button { min-height: 32px; display: inline-flex; align-items: center; }
+  .hp-nav a { min-height: 36px; }
+  .hp-table td { padding: 10px 8px; }
+  .hp-table a { min-height: 36px; }
 }
 @media (prefers-reduced-motion: reduce) { .hp-ticker span { animation: none; padding-left: 8px; } }

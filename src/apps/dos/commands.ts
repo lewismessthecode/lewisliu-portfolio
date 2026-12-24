@@ -207,7 +207,7 @@ export function runDos(s: DosSession, raw: string): void {
     case 'whois':
       return s.print(`\n  ${profile.name}\n  ${profile.role}\n\n  ${wrapText(profile.bio, 70).join('\n  ')}\n`)
     case 'whoami':
-      return s.print('lewis98\\lewis')
+      return s.print('lewis2000\\lewis')
     case 'skills':
       return s.print(os.data.skills.map((g) => `  ${pad(g.category, 20)} ${g.items.join(', ')}`).join('\n'))
     case 'projects':
