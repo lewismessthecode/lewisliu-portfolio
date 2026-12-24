@@ -14,6 +14,16 @@ export interface SiteData {
     readonly body: string;
     readonly featuredOrder?: number;
     readonly image?: string;
+    readonly year?: number | string;
+    readonly status?: string;
+    readonly role?: string;
+    readonly highlights?: readonly string[];
+    readonly media?: ReadonlyArray<{
+      readonly src: string;
+      readonly alt: string;
+      readonly kind?: "image" | "video" | "gif";
+      readonly poster?: string;
+    }>;
   }>;
   readonly garden: ReadonlyArray<{
     readonly slug: string;

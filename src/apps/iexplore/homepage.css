@@ -22,6 +22,8 @@
 .hp-badge--alt { background: #3a6ea5; }
 .hp-main { padding: 14px 22px 20px; min-width: 0; }
 .hp-intro p { font-size: 14px; margin: 0 0 6px; }
+.hp-facts { margin: 8px 0 0; padding-left: 20px; }
+.hp-facts li { margin: 0 0 4px; }
 .hp-h2 { margin: 20px 0 10px; font: 700 18px/1.2 'Times New Roman', Times, serif; border-bottom: 2px solid #000080; color: #000080; }
 .hp-h2 span { background: #000080; color: #fff; padding: 1px 10px 0; display: inline-block; }
 .hp-project { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px dashed #c0c0c0; }
