@@ -10,12 +10,19 @@ export default function BootCard({ starting }: { readonly starting: boolean }) {
           <path fill="#192b45" d="M6 17h5v6H6zm13-6h9v8h-9zm13-5h7v9h-7zM9 36h7v7H9zm13-8h9v9h-9zM2 58h5v5H2zm10-7h8v7h-8zm8-9h8v9h-8zM9 68h6v7H9z" />
         </svg>
         <span className="crt-title">Lewis <b>2000</b><small>Professional</small></span>
-        <span className="crt-tagline">Built on NT Technology</span>
+        <span className="crt-tagline">Built on 1997 Technology</span>
       </span>
       <span className="crt-band" />
       <span className="crt-status">
         <span className="crt-meter"><i /></span>
-        <span className="crt-instruction">{starting ? 'Starting up…' : 'Press Enter ↵'}</span>
+        <span className="crt-instruction">
+          {starting ? 'Starting up…' : (
+            <>
+              <span className="crt-instruction-desktop">Press Enter ↵</span>
+              <span className="crt-instruction-touch">Tap to start</span>
+            </>
+          )}
+        </span>
       </span>
     </span>
   )

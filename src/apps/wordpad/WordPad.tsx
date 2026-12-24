@@ -40,7 +40,7 @@ export default function WordPad({ win }: AppProps) {
           { label: '&File', items: [{ label: 'Save as &PDF...', onSelect: download }, { label: '&Print...', shortcut: 'Ctrl+P', onSelect: () => window.open(PDF[lang], '_blank', 'noopener') }, 'sep', { label: 'E&xit', onSelect: () => os.wm.close(win.id) }] },
           { label: '&View', items: [{ label: '&Zoom In', onSelect: () => setZoom((z) => Math.min(150, z + 10)) }, { label: 'Zoom &Out', onSelect: () => setZoom((z) => Math.max(70, z - 10)) }, { label: '&Normal', checked: zoom === 100, onSelect: () => setZoom(100) }] },
           { label: '&Language', items: [{ label: '&English', radio: true, checked: lang === 'en', onSelect: () => switchLang('en') }, { label: '&中文', radio: true, checked: lang === 'zh', onSelect: () => switchLang('zh') }] },
-          { label: '&Help', items: [{ label: '&About WordPad', onSelect: () => void os.msgBox({ title: 'About WordPad', icon: 'info', text: 'Lewis98 WordPad\nVersion 5.0\n\nThis product is licensed to Lewis Liu.' }) }] },
+          { label: '&Help', items: [{ label: '&About WordPad', onSelect: () => void os.msgBox({ title: 'About WordPad', icon: 'info', text: 'Lewis 2000 WordPad\nVersion 5.0\n\nThis product is licensed to Lewis Liu.' }) }] },
         ]}
       />
       <div className="toolbar wp-toolbar">

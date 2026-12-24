@@ -244,7 +244,7 @@ export default function Minesweeper({ active }: AppProps) {
               { label: 'E&xit', onSelect: () => os.wm.closeApp('minesweeper') },
             ],
           },
-          { label: '&Help', items: [{ label: '&About Minesweeper...', onSelect: () => void os.msgBox({ title: 'About Minesweeper', icon: 'info', text: 'Minesweeper for Lewis98\n\nLeft-click to dig, right-click (or long-press) to flag.\nClick a number to chord.\nArrow keys move, Enter digs, and F flags.' }) }] },
+          { label: '&Help', items: [{ label: '&About Minesweeper...', onSelect: () => void os.msgBox({ title: 'About Minesweeper', icon: 'info', text: 'Minesweeper for Lewis 2000\n\nLeft-click to dig, right-click (or long-press) to flag.\nClick a number to chord.\nArrow keys move, Enter digs, and F flags.' }) }] },
         ]}
       />
       <div className="mines-frame">

@@ -159,6 +159,11 @@
 .crt-meter { display: block; width: 49%; height: 2.8cqw; padding: 1px; border: 1px solid #8799b1; }
 .crt-meter i { display: block; width: 22%; height: 100%; background: repeating-linear-gradient(90deg,#5e93cc 0 1.8cqw,#172032 1.8cqw 2.17cqw); }
 .crt-instruction { font: 500 max(6px, 3.75cqw)/1.15 Arial, sans-serif; letter-spacing: .035em; }
+.crt-instruction-touch, .pc-enter-label-touch { display: none; }
+@media (pointer: coarse), (max-width: 768px) {
+  .crt-instruction-desktop, .pc-enter-label { display: none; }
+  .crt-instruction-touch, .pc-enter-label-touch { display: inline; }
+}
 .pc-screen:is(:hover, :focus-visible) .crt-instruction { color: #c4e3ff; text-decoration: underline; text-underline-offset: .15em; }
 .pc-screen:focus-visible .crt-meter { outline: 1px solid #deefff; outline-offset: 2px; }
 .pc-power {
@@ -211,5 +216,6 @@
   .pc-room-guide { flex-direction: column-reverse; align-items: start; inset-inline: 12px; }
   .pc-switch-deck { padding: 8px 8px 10px; }
   .pc-room-actions { align-self: end; }
+  .pc-room-actions button, .pc-keycap { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) { .pc-keycap { transition: none; } }

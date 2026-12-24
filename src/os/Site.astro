@@ -3,6 +3,8 @@ import { readdir } from 'node:fs/promises'
 import LewisOS from './LewisOS'
 import Homepage from '../apps/iexplore/Homepage.astro'
 import { getSiteData, profile } from '../lib/site-data'
+import { personJsonLd } from '../lib/person-jsonld'
+import { absoluteUrl, SITE_ORIGIN } from '../lib/site-routes'
 import { glyphCss } from './icons/glyphs'
 import enResumeHtml from '../data/resume/resume.en.html?raw'
 import zhResumeHtml from '../data/resume/resume.zh.html?raw'
@@ -10,6 +12,24 @@ import './theme/classic.css'
 import './theme/shell.css'
 import './theme/prank.css'
 import '../apps/iexplore/homepage.css'
+
+interface Props {
+  showPc?: boolean
+  initialUrl?: string
+  title?: string
+  description?: string
+  ogImage?: string
+  ogType?: string
+}
+
+const {
+  showPc = Astro.url.pathname === '/',
+  initialUrl = 'lewis://home',
+  title = `${profile.name} · Lewis 2000`,
+  description = profile.description,
+  ogImage = '/og/home.webp',
+  ogType = 'website',
+} = Astro.props
 
 const [data, audioFiles, bootFiles] = await Promise.all([
   getSiteData(),
@@ -30,27 +50,34 @@ const tracks = audioFiles
   })
 const resumeBody = (html: string) => html.match(/<main>([\s\S]*?)<\/main>/)?.[1].trim() ?? ''
 const resumePages = { en: resumeBody(enResumeHtml), zh: resumeBody(zhResumeHtml) }
-const canonicalUrl = new URL(Astro.url.pathname, 'https://lewisliu.space/').href
+const canonicalUrl = new URL(Astro.url.pathname, `${SITE_ORIGIN}/`).href
+const ogImageUrl = absoluteUrl(ogImage)
 const startupFile = bootFiles.some(file => file.isFile() && file.name === 'startup.mp3') ? '/boot/startup.mp3' : undefined
-const showPc = Astro.url.pathname === '/'
-const title = `${profile.name} · Lewis 2000`
+const jsonLd = JSON.stringify(personJsonLd())
 ---
 <!doctype html>
 <html lang="en" data-boot={showPc ? undefined : true}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
-    <meta name="description" content={profile.description} />
+    <meta name="description" content={description} />
     <meta name="theme-color" content="#3a6ea5" />
     <meta property="og:title" content={title} />
-    <meta property="og:description" content={profile.description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json" set:html={jsonLd} />
     <style set:html={glyphCss}></style>
     {!showPc && <script is:inline>
       // Hide the desktop until React decides whether to show the boot sequence (first visit per session).
@@ -64,6 +91,6 @@ const title = `${profile.name} · Lewis 2000`
     <noscript><style>html[data-boot] .desk, html[data-boot] .taskbar { visibility: visible !important; } .pc-entry { display: none !important; }</style></noscript>
   </head>
   <body>
-    <LewisOS client:load data={data} showPc={showPc} startupFile={startupFile} tracks={tracks} resumePages={resumePages}><Homepage /></LewisOS>
+    <LewisOS client:load data={data} showPc={showPc} initialUrl={initialUrl} startupFile={startupFile} tracks={tracks} resumePages={resumePages}><Homepage /></LewisOS>
   </body>
 </html>

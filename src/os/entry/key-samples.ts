@@ -28,8 +28,9 @@ function load(id: KeySwitch) {
   bytes.set(id, request)
   return request
 }
-export function preloadKeySamples() {
-  for (const {id} of KEY_SWITCHES) void load(id).catch(() => undefined)
+/** Fetch one switch recording. Other profiles load when the visitor selects them. */
+export function preloadKeySample(id: KeySwitch) {
+  void load(id).catch(() => undefined)
 }
 
 // Each asset contains six normalized excerpts, aligned on 400 ms boundaries.

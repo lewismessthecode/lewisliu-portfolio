@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { projectSlug } from '../fs/tree'
 import { iconSrc } from '../icons/icons'
 import { useOs } from '../kernel'
 import { AccessLabel, Menu, type MenuEntry } from '../ui/Menu'
@@ -64,6 +65,9 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
     { label: 'Command Prompt', icon: 'dos', onSelect: launch('dos') },
     { label: 'Windows Explorer', icon: 'folderOpen', onSelect: launch('explorer', { props: { path: 'C:\\' } }) },
   ]
+  const featured = os.data.projects
+    .filter((project) => project.featuredOrder !== undefined)
+    .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
   const favorites: MenuEntry[] = [
     { label: 'Channels', icon: 'programs', items: [{ label: '(Empty)', disabled: true }] },
     { label: 'Links', icon: 'programs', items: [
@@ -71,6 +75,12 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
       { label: 'Jotion', icon: 'globe', onSelect: url('https://joootion.vercel.app/demo') },
     ] },
     { label: 'My Portfolio', icon: 'globe', onSelect: url('lewis://home') },
+    { label: 'Résumé', icon: 'resume', onSelect: () => { window.location.assign('/resume') } },
+    ...featured.map((project) => ({
+      label: project.title,
+      icon: 'globe',
+      onSelect: url(`lewis://projects/${projectSlug(project.title)}`),
+    })),
   ]
   const documents: MenuEntry[] = [
     { label: 'My Documents', icon: 'documents', onSelect: launch('explorer', { props: { path: 'C:\\My Documents' }, key: 'C:\\My Documents' }) },
@@ -78,6 +88,7 @@ export default function StartMenu({ onClose }: { readonly onClose: () => void })
     { label: 'README.TXT', icon: 'notepad', onSelect: () => os.openPath('C:\\My Documents\\README.TXT') },
     { label: 'ABOUT.TXT', icon: 'notepad', onSelect: () => os.openPath('C:\\My Documents\\ABOUT.TXT') },
     { label: 'Resume.doc', icon: 'resume', onSelect: launch('wordpad') },
+    { label: 'Résumé page', icon: 'resume', onSelect: () => { window.location.assign('/resume') } },
   ]
   const settings: MenuEntry[] = [
     { label: '&Control Panel', icon: 'controlPanel', onSelect: launch('control') },

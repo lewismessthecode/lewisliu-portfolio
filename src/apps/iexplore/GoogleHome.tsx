@@ -48,7 +48,7 @@ export default function GoogleHome() {
           <ul>
             {local.map((p) => (
               <li key={p.title}>
-                <a href={`#/projects/${projectSlug(p.title)}`} data-open={`lewis://projects/${projectSlug(p.title)}`}>
+                <a href={`/projects/${projectSlug(p.title)}`} data-open={`lewis://projects/${projectSlug(p.title)}`}>
                   {p.title}
                 </a>{' '}
                 — {p.description}

@@ -171,7 +171,7 @@ export default function DisplayProperties({ win }: AppProps) {
           </label>
           <label className="check">
             <input type="checkbox" checked={draft.prank} onChange={(e) => set({ prank: e.target.checked })} />
-            <span>2000 年代 <u className="ak">v</u>irus 恶作剧（约每 3 次访问出现一次）</span>
+            <span>2000 年代 <u className="ak">v</u>irus 恶作剧（从托盘图标手动打开）</span>
           </label>
           <button type="button" className="btn small" style={{ alignSelf: 'flex-start' }} onClick={() => (window as unknown as { __l98prank?: () => void }).__l98prank?.()}>
             立即试一次

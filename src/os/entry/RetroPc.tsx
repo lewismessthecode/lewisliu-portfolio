@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointer } from 'react'
 import { playPhysicalClick, scheduleEntryChime } from '../sounds'
-import { DEFAULT_SWITCH, KEY_SWITCHES, preloadKeySamples, restoreSwitch, type KeySwitch } from './key-samples'
+import { DEFAULT_SWITCH, KEY_SWITCHES, preloadKeySample, restoreSwitch, type KeySwitch } from './key-samples'
 import BootCard from './BootCard'
 import geometry from './hotspots.json'
 import type { mountRoom } from './room'
@@ -108,7 +108,7 @@ export default function RetroPc({ onEnter, getAudio, startupFile }: {
       soundProfile.current = selected
       setKeySwitch(selected)
     } catch { /* storage is optional */ }
-    preloadKeySamples()
+    preloadKeySample(soundProfile.current)
     return () => {
       window.clearTimeout(timer.current)
       switchFeedback.current?.cancel()
@@ -142,6 +142,7 @@ export default function RetroPc({ onEnter, getAudio, startupFile }: {
     soundProfile.current = selected
     setKeySwitch(selected)
     try { localStorage.setItem(SOUND_KEY, selected) } catch { /* storage is optional */ }
+    preloadKeySample(selected)
     click('key')
     room.current?.key('Q')
   }
@@ -195,7 +196,7 @@ export default function RetroPc({ onEnter, getAudio, startupFile }: {
             <button type="button" onClick={() => room.current?.reset()} title="Reset camera view" aria-label="Reset view"><span aria-hidden="true">⌖</span> View</button>
             <button type="button" onClick={() => room.current?.spinGlobe()} title="Spin the globe" aria-label="Spin the globe"><span aria-hidden="true">⟳</span> Globe</button>
           </>}
-          <button type="button" className="pc-room-enter" onClick={() => enter('key')}><span aria-hidden="true">↵</span> Enter</button>
+          <button type="button" className="pc-room-enter" onClick={() => enter('key')}><span aria-hidden="true">↵</span> <span className="pc-enter-label">Enter</span><span className="pc-enter-label-touch">Start</span></button>
         </nav>
       </div>}
     </main>

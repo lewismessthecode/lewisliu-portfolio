@@ -45,7 +45,7 @@ The shell also includes:
 - **Boot and shutdown:** the 3D PC opens the desktop on the homepage; restarting from Start shows the Lewis 2000 Professional splash and original synthesized startup theme. Shutdown runs through the Win2000-style dialog, "Saving your settings…", and "It is now safe to turn off your computer".
 - **Recycle Bin:** deleted files go to the bin; they can be restored or emptied, and Shift+Delete skips the bin.
 - **Files:** Ctrl+C/X/V everywhere (desktop and Explorer), F2 rename, Create Shortcut, and “副本” naming on copy.
-- **Prank:** every fifth visit a 2000s virus storm of popup dialogs appears. Two OK clicks dismiss boxes, the third turns into the way out; a tray icon and Display Properties ▸ Effects can switch it off.
+- **Prank:** a 2000s virus storm of popup dialogs, opened from the tray icon. Two OK clicks dismiss boxes, the third turns into the way out; Display Properties ▸ Effects can switch it off.
 - **Window behaviour:** classic outline dragging and minimize/restore zoom animations.
 - **Desktop:** desktop icons with marquee select, rename and drag-to-arrange.
 - **Start menu:** cascading submenus.

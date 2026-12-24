@@ -25,14 +25,15 @@ function bootTexture() {
     g.font = 'bold 103px Arial'; g.fillStyle = '#19242c'; g.fillText('Lewis', 330, 284)
     g.fillStyle = '#1b477f'; g.fillText('2000', 637, 284)
     g.font = '67px Arial'; g.fillStyle = '#172430'; g.fillText('Professional', 334, 349)
-    g.font = '25px Arial'; g.fillStyle = '#43566a'; g.fillText('Built on NT Technology', 338, 401)
+    g.font = '25px Arial'; g.fillStyle = '#43566a'; g.fillText('Built on 1997 Technology', 338, 401)
     const band = g.createLinearGradient(0,0,1024,0); band.addColorStop(0,'#182c5d'); band.addColorStop(.58,'#4386bb'); band.addColorStop(1,'#b6d0e4')
     g.fillStyle = band; g.fillRect(0,502,1024,34)
     g.fillStyle = '#121822'; g.fillRect(0,536,1024,200)
     g.strokeStyle = '#8298af'; g.lineWidth = 2; g.strokeRect(258, 592, 508, 25)
     const count = progress !== undefined ? Math.max(4, Math.round(24 * progress)) : 5
     g.fillStyle = '#61a0d4'; for (let i = 0; i < count; i++) g.fillRect(262 + i * 21,596,17,17)
-    g.fillStyle = '#dbe2eb'; g.font = '28px Arial'; g.textAlign = 'center'; g.fillText(progress !== undefined ? 'Starting up…' : 'Press Enter ↵',512,659); g.textAlign = 'left'
+    const touchStart = typeof matchMedia === 'function' && (matchMedia('(pointer: coarse)').matches || innerWidth <= 768)
+    g.fillStyle = '#dbe2eb'; g.font = '28px Arial'; g.textAlign = 'center'; g.fillText(progress !== undefined ? 'Starting up…' : (touchStart ? 'Tap to start' : 'Press Enter ↵'),512,659); g.textAlign = 'left'
     const glass = g.createRadialGradient(468,300,194,510,368,601); glass.addColorStop(0,'transparent'); glass.addColorStop(1,'#111c27a8')
     g.fillStyle = glass; g.fillRect(0,0,1024,736)
     g.fillStyle = '#23304412'; for (let y = 0; y < 736; y += 4) g.fillRect(0,y,1024,1)
