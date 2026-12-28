@@ -47,7 +47,7 @@ export async function getSiteData(): Promise<SiteData> {
     projects,
     garden,
     contact: { email: profile.email, github: profile.github, twitter: profile.twitter },
-    resume: `  ${profile.name}\n  AI Application Engineer | AI Agents / LLM Applications / Full-Stack Development\n\n  SUMMARY\n  ───────\n  Software engineer with 4 years of experience across AI agent / LLM applications, backend services, and production bioinformatics workflows.\n\n  EXPERIENCE\n  ──────────\n  BGI Genomics — Software Development Engineer (Jul 2022 – Oct 2026)\n\n  SELECTED PROJECTS\n  ─────────────────\n${projects
+    resume: `  ${profile.name}\n  AI Application Engineer | AI Agents / LLM Applications / Full-Stack Development\n\n  EXPERIENCE\n  ──────────\n  BGI Genomics — Software Development Engineer (Jul 2022 – Oct 2026)\n\n  SELECTED PROJECTS\n  ─────────────────\n${projects
       .filter((project) => project.featuredOrder !== undefined)
       .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
       .map((project) => `  ${project.title} — ${project.description}`)

@@ -42,33 +42,27 @@ em{font-style:italic}
 <h1>刘智健</h1>
 <p>AI 应用工程师｜AI Agent / LLM 应用 / 全栈开发</p>
 <p><a href="tel:+8618680520801">186 8052 0801</a> · <a href="mailto:lewis.o.liu@gmail.com">lewis.o.liu@gmail.com</a> · <a href="https://lewisliu.space">Portfolio</a> · <a href="https://github.com/lewismessthecode">GitHub</a> · <a href="resume.en.html">English</a></p>
-<h2>简介</h2>
-<ul>
-<li>4 年软件工程经验，覆盖 AI Agent / LLM 应用、后端服务和生产级生物信息学工作流；独立开发 BioinfoFlow、Loadout、Binna、Folio 等开源项目。</li>
-<li>具备 Agent Runtime 设计与开发经验，涉及会话持久化、上下文管理、长任务恢复和工具调用；参与医学 LLM Prompt 评测与领域模型微调。</li>
-<li>分子生物学硕士，具备基因组数据和临床变异分析背景。</li>
-</ul>
 <h2>工作经历</h2>
 <h3>深圳华大基因　2022.07 – 2026.10</h3>
 <p>软件开发工程师</p>
 <ul>
-<li>部署部门内部大模型服务：在 <strong>8×H20 GPU 环境</strong> 使用 vLLM 部署 DeepSeek-V4-Flash，通过 LiteLLM 提供 OpenAI 兼容 API，并接入 OpenWebUI 作为内部模型交互入口。</li>
-<li>开发 <strong>ACMG Prompt 评测工具</strong>，以人工标注结果为对照，对模型输出的证据文本及变异、基因、ACMG 分类字段进行匹配评估，支持多种文本相似度方法并统计 Precision、Recall 等指标。项目代码：<a href="https://github.com/lewismessthecode/medprompt-eval">medprompt-eval</a>。</li>
-<li>微调 <strong>LLaMA-7B 与 BioGPT</strong>，基于约 10,000 条 HPO 数据完成数据清洗、指令数据构建、模型微调与效果评估。</li>
-<li>开发面向测序流程、WGS 分析和平台维护场景的 <strong>AI Agent Skills</strong>，编写配套使用文档与维护说明，涵盖服务启停、API Key 配置和常见问题排查。</li>
-<li>开发和维护 <strong>10+ 条 NGS 分析流程</strong>，覆盖泛癌、NIPT、WGS、遗传性耳聋等场景；引入 Git 版本管理、统一输入输出规范、Docker 运行环境和单元测试。</li>
-<li>在 <strong>HPC 集群</strong>上执行和排查流程任务，整理异常样本、参数边界和常见失败模式，形成流程文档，便于后续维护和问题复现。</li>
+<li>部署部门内部大模型服务：在 8×H20 GPU 环境使用 vLLM 部署 DeepSeek-V4-Flash，通过 LiteLLM 提供 OpenAI 兼容 API，并接入 OpenWebUI 作为内部模型交互入口。</li>
+<li>开发 ACMG Prompt 评测工具，以人工标注结果为对照，对模型输出的证据文本及变异、基因、ACMG 分类字段进行匹配评估，支持多种文本相似度方法并统计 Precision、Recall 等指标。项目代码：<a href="https://github.com/lewismessthecode/medprompt-eval">medprompt-eval</a>。</li>
+<li>微调 LLaMA-7B 与 BioGPT，基于约 10,000 条 HPO 数据完成数据清洗、指令数据构建、模型微调与效果评估。</li>
+<li>面向测序流程、WGS 分析及平台维护场景，封装可复用的 AI Agent Skills 与团队使用规范，降低高频分析与运维排障成本。</li>
+<li>开发和维护 10+ 条 NGS 分析流程，覆盖泛癌、NIPT、WGS、遗传性耳聋等场景；引入 Git 版本管理、统一输入输出规范、Docker 运行环境和单元测试。</li>
+<li>在 HPC 集群上执行和排查流程任务，整理异常样本、参数边界和常见失败模式，形成流程文档，便于后续维护和问题复现。</li>
 </ul>
 <h2>开源与独立项目</h2>
-<h3>BioinfoFlow　2025.12 – 2026.09</h3>
+<h3>BioinfoFlow　2026.02 – 2026.08</h3>
 <p>Agent 驱动的生物信息学工作流平台｜独立开发 · Python · TypeScript · FastAPI · Next.js · Docker Compose · <a href="https://bioinfoflow.com">Website</a> · <a href="https://github.com/lewismessthecode/BioinfoFlow">GitHub</a></p>
 <ul>
 <li>开发本地优先的生物信息学工作流平台，将项目管理、工作流配置、任务执行和运行结果整合到 Web 工作台；Agent 可读取项目文件、检查工作流配置、准备参数并调用平台运行 Nextflow / WDL 任务。</li>
-<li>设计并实现 <strong>Agent Runtime</strong>，支持持久化会话、上下文压缩、长任务恢复和取消，并提供工具执行权限控制与用户确认机制。</li>
+<li>实现 Agent Harness，支持持久化会话、上下文压缩、长任务恢复与取消，以及工具执行权限控制与人工确认。</li>
 <li>基于 FastAPI、Typer CLI 和常驻调度器统一管理 Nextflow / MiniWDL 工作流，处理任务排队、资源检查、重试、超时和清理；通过 SSE / WebSocket 推送运行状态。</li>
 <li>实现 SSH 远程连接、浏览器内交互终端和远程 Agent 工作区；通过 Docker Compose 和一键安装脚本提供本地部署方式，附带 nf-core/rnaseq、WDL 和 NVIDIA Parabricks WGS 示例。</li>
 </ul>
-<h3>Loadout　2026.10 – 至今</h3>
+<h3>Loadout　2026.10</h3>
 <p>macOS AI Agent 技能管理工具｜开源 · Rust · Tauri 2 · React · SQLite · <a href="https://github.com/lewismessthecode/loadout">GitHub</a></p>
 <ul>
 <li>使用 Rust、Tauri 2 和 React 开发 macOS 桌面应用，统一扫描多个 AI Agent 的技能目录，合并重复技能并展示各安装位置。</li>
@@ -98,16 +92,12 @@ em{font-style:italic}
 </thead>
 <tbody>
 <tr>
-<td>AI Agent</td>
-<td>Agent Runtime、Tool Calling、Context Management、Workflow Orchestration、任务恢复与权限控制。</td>
-</tr>
-<tr>
-<td>LLM 应用与评测</td>
-<td>RAG、LLM Evaluation、Prompt Optimization、领域模型微调、vLLM、LiteLLM、OpenWebUI。</td>
+<td>AI / LLM</td>
+<td>RAG、LLM Evaluation、Fine-tuning、LangChain、LangGraph、vLLM、LiteLLM。</td>
 </tr>
 <tr>
 <td>编程语言</td>
-<td>Python、TypeScript、Rust、Swift、Bash。</td>
+<td>Python、TypeScript、Rust、Swift。</td>
 </tr>
 <tr>
 <td>后端与前端</td>
@@ -115,11 +105,11 @@ em{font-style:italic}
 </tr>
 <tr>
 <td>基础设施</td>
-<td>Docker / Compose、Linux、SSH、HPC、NVIDIA GPU。</td>
+<td>Docker / Compose、Linux、SSH、HPC。</td>
 </tr>
 <tr>
 <td>生物信息学</td>
-<td>Nextflow、nf-core、WDL、MiniWDL、Snakemake、GATK4、Parabricks；基因组与临床变异数据。</td>
+<td>Nextflow、nf-core、WDL、MiniWDL、Snakemake、GATK4、Parabricks；NGS / WGS, Variant Interpretation。</td>
 </tr>
 <tr>
 <td>AI 开发工具</td>

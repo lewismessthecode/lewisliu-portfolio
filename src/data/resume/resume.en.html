@@ -42,33 +42,27 @@ em{font-style:italic}
 <h1>Lewis Liu</h1>
 <p>AI Application Engineer | AI Agents / LLM Applications / Full-Stack Development</p>
 <p><a href="tel:+8618680520801">186 8052 0801</a> · <a href="mailto:lewis.o.liu@gmail.com">lewis.o.liu@gmail.com</a> · <a href="https://lewisliu.space">Portfolio</a> · <a href="https://github.com/lewismessthecode">GitHub</a> · <a href="resume.zh.html">中文</a></p>
-<h2>Summary</h2>
-<ul>
-<li>Software engineer with 4 years of experience across AI agent / LLM applications, backend services, and production bioinformatics workflows; independently developed open-source projects including BioinfoFlow, Loadout, Binna, and Folio.</li>
-<li>Designed and built agent runtimes covering session persistence, context management, long-running task recovery, and tool calling; worked on medical LLM prompt evaluation and domain model fine-tuning.</li>
-<li>M.S. in Molecular Biology, with a background in genomic data and clinical variant analysis.</li>
-</ul>
 <h2>Experience</h2>
 <h3>BGI Genomics　Jul 2022 – Oct 2026</h3>
 <p>Software Development Engineer</p>
 <ul>
-<li>Deployed an internal LLM service for the department: served DeepSeek-V4-Flash with vLLM on an <strong>8×H20 GPU environment</strong>, exposed an OpenAI-compatible API through LiteLLM, and connected OpenWebUI as the internal interface for working with the model.</li>
-<li>Built an <strong>ACMG prompt evaluation tool</strong> that checks model outputs against human annotations, matching evidence text and the variant, gene, and ACMG classification fields; supports multiple text similarity methods and reports Precision, Recall, and related metrics. Code: <a href="https://github.com/lewismessthecode/medprompt-eval">medprompt-eval</a>.</li>
-<li>Fine-tuned <strong>LLaMA-7B and BioGPT</strong> on ~10,000 HPO records, covering data cleaning, instruction data construction, fine-tuning, and evaluation.</li>
-<li>Developed <strong>AI agent skills</strong> for sequencing workflows, WGS analysis, and platform maintenance, with usage and maintenance docs covering service start/stop, API key configuration, and common troubleshooting.</li>
-<li>Developed and maintained <strong>10+ NGS analysis pipelines</strong> for pan-cancer, NIPT, WGS, hereditary deafness, and related applications; introduced Git version control, unified input/output conventions, Docker runtime environments, and unit tests.</li>
-<li>Ran and debugged pipeline jobs on an <strong>HPC cluster</strong>, and documented abnormal samples, parameter boundaries, and common failure modes to support later maintenance and issue reproduction.</li>
+<li>Deployed an internal LLM service for the department: served DeepSeek-V4-Flash with vLLM on an 8×H20 GPU environment, exposed an OpenAI-compatible API through LiteLLM, and connected OpenWebUI as the internal interface for working with the model.</li>
+<li>Built an ACMG prompt evaluation tool that checks model outputs against human annotations, matching evidence text and the variant, gene, and ACMG classification fields; supports multiple text similarity methods and reports Precision, Recall, and related metrics. Code: <a href="https://github.com/lewismessthecode/medprompt-eval">medprompt-eval</a>.</li>
+<li>Fine-tuned LLaMA-7B and BioGPT on ~10,000 HPO records, covering data cleaning, instruction data construction, fine-tuning, and evaluation.</li>
+<li>Authored reusable AI Agent Skills and team guidelines for sequencing pipelines, WGS analysis, and platform operations, reducing recurring analysis and troubleshooting overhead.</li>
+<li>Developed and maintained 10+ NGS analysis pipelines for pan-cancer, NIPT, WGS, hereditary deafness, and related applications; introduced Git version control, unified input/output conventions, Docker runtime environments, and unit tests.</li>
+<li>Ran and debugged pipeline jobs on an HPC cluster, and documented abnormal samples, parameter boundaries, and common failure modes to support later maintenance and issue reproduction.</li>
 </ul>
 <h2>Open-Source &amp; Independent Projects</h2>
-<h3>BioinfoFlow　Dec 2025 – Sep 2026</h3>
+<h3>BioinfoFlow　Feb 2026 – Aug 2026</h3>
 <p>Agent-Driven Bioinformatics Workflow Platform | Independent Project · Python · TypeScript · FastAPI · Next.js · Docker Compose · <a href="https://bioinfoflow.com">Website</a> · <a href="https://github.com/lewismessthecode/BioinfoFlow">GitHub</a></p>
 <ul>
 <li>Built a local-first bioinformatics workflow platform that brings project management, workflow configuration, task execution, and run results into one web workspace; the agent reads project files, checks workflow configuration, prepares parameters, and runs Nextflow / WDL tasks through the platform.</li>
-<li>Designed and implemented an <strong>agent runtime</strong> with persistent sessions, context compression, long-running task recovery and cancellation, plus permission control and user confirmation for tool execution.</li>
+<li>Built the agent harness with persistent sessions, context compaction, long-running task recovery/cancellation, and user confirmation for tool execution.</li>
 <li>Managed Nextflow / MiniWDL workflows through FastAPI, a Typer CLI, and a persistent scheduler that handles queueing, resource checks, retries, timeouts, and cleanup; streamed run status over SSE / WebSocket.</li>
 <li>Implemented SSH remote connections, an in-browser interactive terminal, and remote agent workspaces; provided local deployment through Docker Compose and a one-line install script, with nf-core/rnaseq, WDL, and NVIDIA Parabricks WGS examples.</li>
 </ul>
-<h3>Loadout　Oct 2026 – Present</h3>
+<h3>Loadout　Oct 2026</h3>
 <p>macOS AI Agent Skill Manager | Open Source · Rust · Tauri 2 · React · SQLite · <a href="https://github.com/lewismessthecode/loadout">GitHub</a></p>
 <ul>
 <li>Built a macOS desktop app with Rust, Tauri 2, and React that scans skill directories across multiple AI agents, merges duplicate skills, and shows where each skill is installed.</li>
@@ -98,16 +92,12 @@ em{font-style:italic}
 </thead>
 <tbody>
 <tr>
-<td>AI Agent</td>
-<td>Agent Runtime, Tool Calling, Context Management, Workflow Orchestration, task recovery, permission control.</td>
-</tr>
-<tr>
-<td>LLM Apps &amp; Evaluation</td>
-<td>RAG, LLM Evaluation, Prompt Optimization, domain model fine-tuning, vLLM, LiteLLM, OpenWebUI.</td>
+<td>AI / LLM</td>
+<td>RAG, LLM Evaluation, Fine-tuning, LangChain, LangGraph, vLLM, LiteLLM.</td>
 </tr>
 <tr>
 <td>Languages</td>
-<td>Python, TypeScript, Rust, Swift, Bash.</td>
+<td>Python, TypeScript, Rust, Swift.</td>
 </tr>
 <tr>
 <td>Backend &amp; Frontend</td>
@@ -115,11 +105,11 @@ em{font-style:italic}
 </tr>
 <tr>
 <td>Infrastructure</td>
-<td>Docker / Compose, Linux, SSH, HPC, NVIDIA GPU.</td>
+<td>Docker / Compose, Linux, SSH, HPC.</td>
 </tr>
 <tr>
 <td>Bioinformatics</td>
-<td>Nextflow, nf-core, WDL, MiniWDL, Snakemake, GATK4, Parabricks; genomic and clinical variant data.</td>
+<td>Nextflow, nf-core, WDL, MiniWDL, Snakemake, GATK4, Parabricks; NGS / WGS, Variant Interpretation.</td>
 </tr>
 <tr>
 <td>AI Dev Tools</td>
