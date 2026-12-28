@@ -9,7 +9,6 @@ import { useTTPlayerEngine } from '../lib/use-ttplayer-engine'
 import RetroPc from './entry/RetroPc'
 import { createFs, parentOf, type FsNode } from './fs/fs'
 import { buildTree } from './fs/tree'
-import { homeWindowRect } from './home-rect'
 import { gridToDataUri } from './icons/pixel'
 import { associationFor, OsContext, runCloseGuard, type MsgBoxOptions, type Os } from './kernel'
 import { PlayerContext } from './player'
@@ -26,6 +25,7 @@ import WindowLayer from './wm/WindowLayer'
 
 const BOOTED_KEY = 'l98.booted'
 const HOME_URL = 'lewis://home'
+const HOME_RECT = { x: 168, y: 12, w: 820, h: 600 }
 
 export default function LewisOS({
   data,
@@ -44,13 +44,12 @@ export default function LewisOS({
   readonly resumePages: { readonly en: string; readonly zh: string }
   readonly children?: ReactNode
 }) {
-  const homeSized = useRef(false)
   const [kernel] = useState(() => {
     const wm = createWm((id) => APP_MAP[id])
     const fs = createFs(buildTree(data, tracks))
     const settings = createSettings()
     // The browser showing the portfolio is open from the first (server-rendered) paint.
-    wm.open('iexplore', { props: { url: initialUrl }, rect: homeWindowRect(1280, 800) })
+    wm.open('iexplore', { props: { url: initialUrl }, rect: HOME_RECT })
     return { wm, fs, settings }
   })
   const settings = useStore(kernel.settings)
@@ -132,14 +131,6 @@ export default function LewisOS({
     return api
   }, [kernel, data, tracks, resumePages, children, sound])
 
-  const fitHomeWindow = useCallback(() => {
-    const deskSize = kernel.wm.getState().desk
-    const ie = kernel.wm.findByApp('iexplore')[0]
-    if (!ie || ie.state !== 'normal' || deskSize.w <= 768) return
-    kernel.wm.setRect(ie.id, homeWindowRect(deskSize.w, deskSize.h))
-    homeSized.current = true
-  }, [kernel])
-
   // MsgBox apps resolve their promise through this global hook; __l98 is a debugging handle.
   useEffect(() => {
     ;(window as unknown as { __l98?: Os }).__l98 = os
@@ -177,7 +168,7 @@ export default function LewisOS({
     if (cmd || window.location.pathname.replace(/\/$/, '') === '/terminal') kernel.wm.open('dos', { props: { cmd } })
   }, [phase, kernel])
 
-  // Desktop size → window manager, then stretch the portfolio browser to the desk.
+  // Desktop size → window manager.
   useEffect(() => {
     const el = deskRef.current
     if (!el) return
@@ -185,11 +176,10 @@ export default function LewisOS({
     const ro = new ResizeObserver(() => {
       kernel.wm.setDesk(el.clientWidth, el.clientHeight)
       setDeskHeight(el.clientHeight)
-      if (!homeSized.current) fitHomeWindow()
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [kernel, fitHomeWindow])
+  }, [kernel])
 
   // QQ side effects.
   useEffect(() => {
@@ -260,9 +250,7 @@ export default function LewisOS({
   const [pendingChoice, setPendingChoice] = useState<ShutdownChoice>('shutdown')
 
   const openHomeBrowser = () => {
-    homeSized.current = false
-    kernel.wm.open('iexplore', { props: { url: HOME_URL }, rect: homeWindowRect(kernel.wm.getState().desk.w, kernel.wm.getState().desk.h) })
-    fitHomeWindow()
+    kernel.wm.open('iexplore', { props: { url: HOME_URL }, rect: HOME_RECT })
   }
 
   const powerOn = () => {

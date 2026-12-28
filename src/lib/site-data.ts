@@ -47,10 +47,10 @@ export async function getSiteData(): Promise<SiteData> {
     projects,
     garden,
     contact: { email: profile.email, github: profile.github, twitter: profile.twitter },
-    resume: `  ${profile.name}\n  ${profile.role}\n\n  EXPERIENCE\n  ──────────\n  Software and AI product engineering\n  Full-stack, AI-native tools and indie products\n\n  SELECTED PROJECTS\n  ─────────────────\n${projects
+    resume: `  ${profile.name}\n  AI Application Engineer | AI Agents / LLM Applications / Full-Stack Development\n\n  SUMMARY\n  ───────\n  Software engineer with 4 years of experience across AI agent / LLM applications, backend services, and production bioinformatics workflows.\n\n  EXPERIENCE\n  ──────────\n  BGI Genomics — Software Development Engineer (Jul 2022 – Oct 2026)\n\n  SELECTED PROJECTS\n  ─────────────────\n${projects
       .filter((project) => project.featuredOrder !== undefined)
       .sort((a, b) => (a.featuredOrder ?? 99) - (b.featuredOrder ?? 99))
       .map((project) => `  ${project.title} — ${project.description}`)
-      .join('\n')}\n\n  RECOGNITION\n  ───────────\n  2023 Aliyun Tianchi Bio AI Challenge — 1st place and Innovation Award\n  Co-author, Human Genomics 18:114 (2024)\n  DOI: 10.1186/s40246-024-00666-w\n\n  EDUCATION\n  ─────────\n  South China Agricultural University\n  Molecular Biology · BSc and MSc`,
+      .join('\n')}\n\n  AWARDS & EDUCATION\n  ──────────────────\n  Alibaba Cloud Tianchi, 1st World Scientific Intelligence Competition — Champion and Innovation Award, Life Science track (2023)\n  Co-author, Human Genomics (2024)\n  DOI: 10.1186/s40246-024-00666-w\n  South China Agricultural University — Molecular Biology, B.S. & M.S.`,
   }
 }
